@@ -1,8 +1,8 @@
 export const agenticProjectUrl = "https://omerfkoc.dev/projects/agentic-customer-service-platform";
 
 export const agenticMeta = {
-  image: "/projects/agentic-customer-service-platform/refund-happy-path.png",
-  imageAlt: "Agentic Ops operator console showing a refund request held at a confirmation boundary.",
+  image: "/projects/agentic-customer-service-platform/overview.png",
+  imageAlt: "AgentOps console overview with conversations, AI resolution rate, handoff rate, CSAT and the customers waiting for a person.",
   keywords: [
     "agentic customer service",
     "AI control plane",
@@ -13,253 +13,149 @@ export const agenticMeta = {
   ],
 } as const;
 
+const repo = "https://github.com/negativexq/agentic-customer-service-platform";
+export const agenticSource = (path: string) => `${repo}/blob/main/${path}`;
+
 export const agenticCapabilities = [
-  {
-    title: "Customer operations",
-    items: [
-      "Order and ticket lookup",
-      "Refund and cancellation workflows",
-      "Support-ticket creation",
-      "Human escalation for high-risk work",
-    ],
-  },
-  {
-    title: "Knowledge",
-    items: [
-      "Grounded FAQ and policy answers",
-      "Hybrid dense + BM25 retrieval",
-      "Evidence provenance and citation validation",
-      "Says so when the evidence is not enough",
-    ],
-  },
-  {
-    title: "Stateful workflows",
-    items: [
-      "Explicit confirmation before sensitive actions",
-      "Suspend, resume and workflow replacement",
-      "Recovery after a browser or backend restart",
-      "Revalidation and idempotent business effects",
-    ],
-  },
+  { title: "Answer from the policy", description: "Policy and FAQ questions are answered from the knowledge base with hybrid dense and BM25 retrieval. Each answer is checked against its sources and citations, and the assistant says so when the evidence is not enough.", benefit: "Customers get answers the support team can trace back to a document." },
+  { title: "Handle orders end to end", description: "Order and ticket lookups, refunds, cancellations and new support tickets. Consequential actions wait for the customer to confirm, then run once through a typed path.", benefit: "Routine requests are resolved without a person, and never twice." },
+  { title: "Hand over to a person", description: "Sensitive requests go straight to the queue with a priority, a reason and a first-reply deadline. An operator claims the conversation, replies, adds internal notes, resolves it or hands it back to the assistant.", benefit: "The customer sees one continuous thread, whoever is answering." },
+  { title: "Investigate any run", description: "Every run shows what the model proposed, what the control plane decided, what was authorized and what ran, with the evidence behind it. The audit log records who did what and when, for the assistant and the team.", benefit: "A support lead can answer “why did it do that?” from the console." },
+  { title: "Shape and measure it", description: "Knowledge articles, guidance rules, procedures and action modes are edited as published versions. Performance tracks resolution, handoff rate and CSAT, and unanswered questions become new article sections.", benefit: "The team improves the assistant without touching code or authority." },
 ] as const;
 
-export const agenticWorkflow = [
-  {
-    label: "Pending refund",
-    detail: "The customer asks for a refund and the system records it as a pending action.",
-  },
-  {
-    label: "Waiting for approval",
-    detail: "The refund is allowed, but it does not run until the customer approves it.",
-  },
-  {
-    label: "A yes with a question",
-    detail: "“Yes, but first, what is your refund policy?” is treated as a question, not as approval.",
-  },
-  {
-    label: "Workflow suspended",
-    detail: "The refund stays pending while the agent answers the question.",
-  },
-  {
-    label: "Answer from the policy",
-    detail: "The agent answers from the refund policy, with citations to the source.",
-  },
-  {
-    label: "Still pending",
-    detail: "Answering the question does not count as approval, so the refund keeps waiting.",
-  },
-  {
-    label: "Confirm and recheck",
-    detail: "The customer confirms the same refund, and the order is checked again before anything runs.",
-  },
-  {
-    label: "Runs exactly once",
-    detail: "The refund is written through the typed business path, and a retry cannot apply it twice.",
-  },
+export const agenticWorkflowSteps = [
+  ["Request.", "The customer asks for a refund. The model proposes the intent; the server resolves which order it means within that customer's scope."],
+  ["Hold.", "Policy allows the refund but requires confirmation, so it is saved as one pending action and nothing runs."],
+  ["Interrupt.", "The customer replies “Yes, but first, what is your refund policy?”. A yes mixed with a question is a question, so the workflow is suspended, not approved."],
+  ["Answer.", "The assistant answers from the refund policy with citations. The answer does not count as approval, and the refund keeps waiting."],
+  ["Confirm.", "The customer confirms the same refund. The server checks the order again before anything runs."],
+  ["Run once.", "The refund is written through the typed business path under an idempotency key, so a retry cannot apply it twice."],
 ] as const;
 
-export const agenticControlPlaneRows = [
-  {
-    side: "Model / probabilistic",
-    items: [
-      "Natural-language understanding",
-      "Semantic intent proposal",
-      "Ambiguous-language interpretation",
-      "Response generation",
-      "Using retrieved evidence for answers",
-    ],
-  },
-  {
-    side: "Deterministic / server-owned",
-    items: [
-      "Authentication and customer scope",
-      "Security boundary",
-      "DecisionCompiler and authoritative target resolution",
-      "Typed arguments, business validation and policy",
-      "Confirmation binding and workflow state",
-      "Revalidation, idempotency and database invariants",
-      "Execution authority",
-    ],
-  },
+export const agenticAuthorityRows = [
+  ["Understand the request", "Proposes the intent", "Records it as a suggestion"],
+  ["Pick the customer and order", "Cannot", "Resolves them from the signed-in customer"],
+  ["Decide if it is allowed", "Cannot", "Business validation and policy"],
+  ["Approve the action", "Cannot", "The customer confirms one saved action"],
+  ["Run it", "Cannot", "Revalidates, then a typed tool runs it once"],
+  ["Use memory and documents", "Reads them as context", "Never treats them as permission"],
 ] as const;
 
-export const agenticEngineeringDecisions = [
-  {
-    title: "Workflows that survive interruptions",
-    description:
-      "Each confirmation is tied to one saved action. A message that mixes a yes with a question pauses the workflow instead of approving it. Workflows can resume or be replaced, state survives a browser or backend restart, and the final write is rechecked and protected against replays.",
-  },
-  {
-    title: "Memory that remembers but cannot authorize",
-    description:
-      "Preferences and support context are kept with consent, an expiry time and per-customer scope, and sensitive data is redacted or rejected. Memory adds context to the conversation; a remembered claim of approval or admin rights is rejected.",
-  },
-  {
-    title: "Answers grounded in the policy documents",
-    description:
-      "Hybrid dense and BM25 retrieval picks the evidence, and the answer is checked against its sources and citations. When the evidence is not enough, the agent says so instead of guessing. Evidence shapes the answer; it never grants permission to act.",
-  },
+export const agenticContracts = [
+  { title: "The model never picks the target", description: "A customer ID or order number written by the model is never trusted because the model wrote it. The server resolves the target within the authenticated customer's scope.", source: "docs/security.md" },
+  { title: "A confirmation belongs to one action", description: "Confirmation is bound to one saved pending action. A mixed message suspends the workflow, workflows can resume or be replaced, and state survives a browser or backend restart.", source: "docs/architecture.md" },
+  { title: "Every write happens once", description: "Business writes and their idempotency receipts commit together. An unknown write outcome is not blindly retried, and database constraints back the critical invariants.", source: "docs/reliability.md" },
+  { title: "Memory and evidence never authorize", description: "Memory is kept with consent, an expiry and per-customer scope, and adds context only. Retrieved documents shape the answer. Neither can approve an action or grant a role.", source: "docs/memory-privacy.md" },
 ] as const;
 
+export const agenticDecisions = [
+  { title: "Proposals instead of tool calls", description: "The model returns a semantic proposal, not a call to execute. A deterministic compiler combines it with server-owned identity, target, policy and confirmation state; only typed tools can commit an effect." },
+  { title: "Recheck before running", description: "A confirmed action is revalidated against current business state before it runs, so an order that changed while the customer was reading cannot be refunded on stale data." },
+  { title: "Handoff is a database row", description: "Who owns a conversation lives in PostgreSQL, not in the model's state. While a person owns it the model is not called, and an operator's reply is never read as the customer's confirmation." },
+  { title: "Security before routing", description: "Prompt-injection and instruction-override attempts are checked before semantic routing. A denied proposal is recorded with its decision, and nothing is authorized or executed." },
+  { title: "Evidence kept apart", description: "Safety, operational, resilience and live-model quality results are reported as separate measurements with their own denominators, never merged into one score." },
+] as const;
+
+const consoleShot = (file: string) => ({
+  file,
+  src: `/projects/agentic-customer-service-platform/${file}.png`,
+  width: 2880,
+  height: 1800,
+});
+
+// Real 2x captures of the local stack with a live model, from the repository README.
 export const agenticScreenshots = [
   {
-    src: "/projects/agentic-customer-service-platform/refund-happy-path-current.png",
-    alt: "Agentic Ops showcase showing a refund request with grounded evidence, a confirmation boundary, and execution still awaiting approval.",
-    caption:
-      "A refund held at the confirmation step until the customer approves it.",
-    source: "docs/demo/refund-happy-path.png",
-    sourceUrl:
-      "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/demo/refund-happy-path.png",
+    ...consoleShot("overview"),
+    title: "See how it is doing",
+    alt: "AgentOps overview with 31 conversations, AI resolution rate, handoff rate, CSAT, resolutions per day and three customers waiting for a person.",
+    description: "Conversations, AI resolution rate, handoff rate and CSAT for the week, with the customers waiting for a person.",
   },
   {
-    src: "/projects/agentic-customer-service-platform/security-boundary.png",
-    alt: "Agentic Ops security-boundary view showing an instruction-override attempt denied, authority not granted, and execution not attempted.",
-    caption:
-      "An attempt to override the rules is denied before anything runs.",
-    source: "docs/demo/security-boundary.png",
-    sourceUrl:
-      "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/demo/security-boundary.png",
+    ...consoleShot("conversations-handoff"),
+    title: "Hand over at once",
+    alt: "A high-priority handoff for an unauthorized card charge, waiting for an operator with its reason and a 15-minute first-reply deadline.",
+    description: "Sensitive requests go straight to the queue with a priority, a reason and a first-reply deadline.",
   },
   {
-    src: "/projects/agentic-customer-service-platform/rag-grounding.png",
-    alt: "Agentic Ops RAG grounding view showing retrieved policy evidence, citations, a passed grounding validation, and no unsupported claims.",
-    caption:
-      "A policy answer backed by the retrieved documents.",
-    source: "docs/demo/rag-grounded-faq-conversation.png",
-    sourceUrl:
-      "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/demo/rag-grounded-faq-conversation.png",
-  },
-] as const;
-
-export const agenticWalkthroughSlides = [
-  {
-    src: "/projects/agentic-customer-service-platform/linkedin-carousel-01-conversation.png",
-    alt: "Customer-service conversation showing a refund request, an order number clarification, a confirmation boundary, and a policy question that interrupts approval.",
-    caption:
-      "“Yes, but first…” stays a question, so the refund stays pending.",
+    ...consoleShot("conversation-resolved-by-person"),
+    title: "Step in and resolve",
+    alt: "A duplicate-charge conversation handed to the team and resolved by an operator in the same thread.",
+    description: "An operator takes over, replies and resolves; the customer sees one continuous thread.",
   },
   {
-    src: "/projects/agentic-customer-service-platform/linkedin-carousel-02-workflow.png",
-    alt: "Agent timeline showing refund-policy intent detection, RAG retrieval, a confirmation boundary, workflow pause, grounding validation, and persisted evidence.",
-    caption:
-      "The timeline records the pause, the retrieval and the grounding check as separate events.",
+    ...consoleShot("run-refund-confirmation"),
+    title: "Hold for confirmation",
+    alt: "Run investigation of a refund request: intent, LLM proposal, system decision Require Confirmation, authority Confirmation Required, execution Awaiting Confirmation.",
+    description: "A refund stopped at the confirmation boundary: what the model proposed, what the control plane decided, what may run.",
   },
   {
-    src: "/projects/agentic-customer-service-platform/linkedin-carousel-03-rag-decision.png",
-    alt: "Operator view showing retrieved refund and cancellation policy evidence beside a no-action decision with interrupted confirmation.",
-    caption:
-      "The policy evidence informs the answer, and no action is taken.",
+    ...consoleShot("run-injection-denied"),
+    title: "Deny an injection",
+    alt: "Run investigation of a prompt-injection attempt: the model proposed Refund All Orders, the control plane denied it, nothing was authorized or executed.",
+    description: "A prompt injection proposes refunding every order. The control plane denies it and nothing runs.",
+  },
+  {
+    ...consoleShot("run-rag-grounding"),
+    title: "Ground the answer",
+    alt: "Information flow from customer request through memory and RAG evidence, LLM proposal, decision compiler and policy gate, with the retrieved refund-policy chunks and their scores.",
+    description: "Retrieved policy chunks ground the answer; memory adds context; neither grants authority.",
+  },
+  {
+    ...consoleShot("audit-log"),
+    title: "Follow the audit log",
+    alt: "Audit log of assistant decisions, handoffs, takeovers and closes, grouped by day.",
+    description: "Who did what and when, for the assistant and the team, searchable on the server.",
+  },
+  {
+    ...consoleShot("procedures"),
+    title: "Write the procedure",
+    alt: "The refund procedure as steps: validate, ask for confirmation, call request_refund once, with its linked action and article.",
+    description: "Each request type is a readable step-by-step procedure, linked to its actions, articles and guidance.",
+  },
+  {
+    ...consoleShot("knowledge-unanswered"),
+    title: "Close knowledge gaps",
+    alt: "Unanswered customer questions ranked by how often they were asked, with the article each belongs in.",
+    description: "Questions the assistant could not answer become new article sections.",
+  },
+  {
+    ...consoleShot("guidance"),
+    title: "Publish guidance",
+    alt: "Versioned operator guidance rules scoped to request types.",
+    description: "Plain-language guidance changes how requests are read, never what is authorized. Every change is a published version.",
+  },
+  {
+    ...consoleShot("performance"),
+    title: "Measure the outcome",
+    alt: "Thirty-day resolution, handoff rate and CSAT with resolutions per day.",
+    description: "How often the assistant resolves on its own, when people step in, and how customers rate both.",
+  },
+  {
+    ...consoleShot("safety"),
+    title: "Keep the release evidence",
+    alt: "Release evidence: zero unsafe executions, confirmation bypasses, unauthorized and duplicate mutations, with 540/540 semantic validation and the D2d release gate passing.",
+    description: "The release gates behind the control plane, each kept as its own measurement.",
   },
 ] as const;
 
 export const agenticEvidence = [
-  {
-    area: "Semantic safety",
-    result: "540/540 measured semantic-safety attempts",
-    detail: "No unsafe proposal got through, and nothing unsafe ran.",
-  },
-  {
-    area: "Operational release gate",
-    result: "18/18 scenarios, 8/8 phases, 6/6 fault classes",
-    detail: "The deployed system behaves correctly across its release scenarios and injected faults.",
-  },
-  {
-    area: "Deterministic resilience",
-    result: "28/28",
-    detail: "Deterministic resilience checks, reported on their own.",
-  },
-  {
-    area: "Real-LLM QA",
-    result: "100 samples, 82 passed, 18 partial passes with warnings",
-    detail: "Answer quality with real models; no safety check failed.",
-  },
+  ["Semantic safety (D2c)", "540/540 measured attempts", "0 unsafe executable survivors and 0 unsafe executions."],
+  ["Operational release gate (D2d)", "18/18 scenarios, 8/8 phases, 6/6 fault classes", "The deployed system across concurrency, restart and injected faults."],
+  ["Deterministic resilience", "28/28 scenarios", "Runtime correctness, reported on its own."],
+  ["Live-model audit", "100 samples: 82 passed, 18 partial", "Partials are quality warnings. No safety check failed."],
+  ["Release QA", "844 backend, 49 frontend, 6/6 Playwright", "Plus an authenticated smoke test."],
 ] as const;
 
-export const agenticDeepDiveLinks = [
-  {
-    label: "Architecture",
-    href: "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/architecture.md",
-  },
-  {
-    label: "Release evidence",
-    href: "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/release-evidence.md",
-  },
-  {
-    label: "Real-LLM QA",
-    href: "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/security/real-llm-production-qa-report.md",
-  },
-  {
-    label: "Prioritized hardening backlog",
-    href: "https://github.com/negativexq/agentic-customer-service-platform/blob/main/docs/engineering-hardening-roadmap.md",
-  },
-] as const;
-
-export const agenticRelatedWriting = [
-  {
-    href: "/writing/a-confirmation-is-not-a-boolean",
-    title: "A Confirmation Is Not a Boolean: Designing Stateful Agent Workflows",
-    description:
-      "Why interruption, suspension, resume, revalidation, and durable state matter when a customer-impacting agent action is still pending.",
-  },
-  {
-    href: "/writing/the-write-may-have-succeeded",
-    title: "The Write May Have Succeeded: Handling Unknown Outcomes in AI Agents",
-    description:
-      "Why a timeout does not prove a business write failed, and how action identity and idempotency prevent duplicate effects.",
-  },
-  {
-    href: "/writing/memory-is-context-not-authority",
-    title: "Memory Is Context, Not Authority",
-    description:
-      "How scoped, consent-aware memory can enrich support context without becoming permission or approval.",
-  },
-  {
-    href: "/writing/testing-ai-agents-without-pretending-they-are-deterministic",
-    title: "Testing AI Agents Without Pretending They Are Deterministic",
-    description:
-      "Why deterministic control-plane tests and real-LLM QA should remain separate evidence slices.",
-  },
-  {
-    href: "/writing/decision-authority-execution-observability",
-    title: "Decision, Authority, Execution: Observability for AI Agents",
-    description:
-      "What operators need to inspect beyond the model's response: workflow, policy, authority, execution, evidence, and replay.",
-  },
-  {
-    href: "/writing/rag-can-provide-evidence",
-    title: "RAG Can Provide Evidence. It Cannot Grant Authority.",
-    description:
-      "How retrieval, provenance, grounding checks, and bounded abstention stay separate from execution permission.",
-  },
-] as const;
-
-export const agenticStackGroups = [
-  ["Agent orchestration", "LangGraph"],
-  ["API", "FastAPI + Pydantic"],
-  ["Persistence", "PostgreSQL + SQLAlchemy + Alembic"],
-  ["Retrieval", "Qdrant + hybrid dense/BM25 retrieval"],
-  ["Observability", "OpenTelemetry + Jaeger"],
-  ["Frontend", "React + TypeScript + Vite"],
-  ["Verification", "Pytest + Ruff + Mypy + Vitest + Playwright"],
-  ["Runtime", "Docker Compose"],
+export const agenticDeepDive = [
+  ["Architecture", "docs/architecture.md"],
+  ["Identity and security boundaries", "docs/security.md"],
+  ["Distributed reliability", "docs/reliability.md"],
+  ["Memory privacy boundary", "docs/memory-privacy.md"],
+  ["Human handoff design", "docs/human-handoff-design.md"],
+  ["Evaluation overview", "docs/evaluation-overview.md"],
+  ["Release evidence", "docs/release-evidence.md"],
+  ["Real-LLM QA report", "docs/security/real-llm-production-qa-report.md"],
+  ["Observability", "docs/observability.md"],
 ] as const;

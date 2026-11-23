@@ -1,305 +1,182 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Project } from "@/lib/content/types";
 import { getProjectArchitecture } from "@/data/architectures";
 import {
+  agenticAuthorityRows,
   agenticCapabilities,
-  agenticControlPlaneRows,
-  agenticDeepDiveLinks,
-  agenticEngineeringDecisions,
+  agenticContracts,
+  agenticDecisions,
+  agenticDeepDive,
   agenticEvidence,
-  agenticRelatedWriting,
   agenticScreenshots,
-  agenticStackGroups,
-  agenticWalkthroughSlides,
-  agenticWorkflow,
+  agenticSource,
+  agenticWorkflowSteps,
 } from "@/data/agentic-customer-service-platform";
+import { MotionController } from "@/components/motion/motion-controller";
 import { AgenticArchitecture } from "./agentic-architecture";
-import { AgenticSectionIndex } from "./agentic-section-index";
+import { MetricGrid } from "./metric-grid";
 import { ProjectInShort, ProjectRelated } from "./project-related";
-
-type AgenticProjectCaseStudyProps = {
-  project: Project;
-};
+import { SectionIndex } from "./section-index";
+import { TagList } from "./tag-list";
 
 const sections = [
-  ["principle", "Principle"],
-  ["capabilities", "What it does"],
-  ["workflow", "Workflow story"],
-  ["evidence", "Results"],
-  ["control-plane", "Who decides"],
+  ["principle", "The problem"],
+  ["capabilities", "Product capabilities"],
+  ["workflow", "Refund workflow"],
+  ["authority", "Who decides"],
   ["architecture", "Architecture"],
-  ["decisions", "Reliability patterns"],
-  ["showcase", "Console"],
-  ["observability", "Observability"],
+  ["contracts", "Runtime guarantees"],
+  ["decisions", "Design decisions"],
+  ["showcase", "Product proof"],
+  ["evidence", "Evidence"],
   ["stack", "Stack"],
   ["in-short", "In short"],
   ["related", "Related"],
   ["deep-dive", "Deep dive"],
 ] as const;
 
-export function AgenticProjectCaseStudy({ project }: AgenticProjectCaseStudyProps) {
+export function AgenticProjectCaseStudy({ project }: { project: Project }) {
   const architecture = getProjectArchitecture(project.id);
-
   return (
-    <main className="agentic-case-study">
-      <header className="project-detail-hero agentic-hero container">
-        <Link className="back-link" href="/projects">
-          <ArrowLeft aria-hidden="true" size={14} /> All projects
-        </Link>
-        <div className="agentic-hero-meta">
-          <p>{project.category}</p>
-        </div>
+    <main className="campaign-case-study">
+      <MotionController />
+      <header className="project-detail-hero container">
+        <Link className="back-link" href="/projects"><ArrowLeft aria-hidden="true" size={14} /> All projects</Link>
+        <p className="modelops-hero-category">{project.category}</p>
         <h1>{project.title}</h1>
         <p className="project-detail-summary">
-          A customer-support agent that looks up orders, handles refunds and cancellations and
-          escalates to a human. The model reads the request and suggests the action; server code
-          checks the customer, applies the policy, asks for confirmation and runs it exactly once.
+          A customer-support assistant that answers from the policy, looks up orders, handles refunds and
+          cancellations and hands over to a person. The model reads the request and suggests the action;
+          server code checks the customer, applies the policy, asks for confirmation and runs it once.
         </p>
-        <blockquote className="agentic-hero-principle">
-          The LLM proposes. Deterministic software decides what may execute.
-        </blockquote>
-        <div className="agentic-hero-actions">
-          <a className="button button-primary" href={project.githubUrl} target="_blank" rel="noreferrer">
-            View repository <ArrowUpRight aria-hidden="true" size={15} />
-          </a>
+        <div className="modelops-hero-actions">
+          <a className="button button-primary" href={project.githubUrl} target="_blank" rel="noreferrer">View repository <ArrowUpRight aria-hidden="true" size={15} /></a>
+          <a className="text-link" href="#showcase">See the operator console</a>
         </div>
+        <MetricGrid metrics={project.heroMetrics ?? []} />
       </header>
 
-      <div className="container detail-layout agentic-detail-layout">
-        <AgenticSectionIndex sections={sections} />
-
+      <div className="container detail-layout modelops-detail-layout">
+        <SectionIndex sections={sections} label="Case study" />
         <div className="detail-content">
-          <section id="principle" className="detail-section agentic-principle-section">
-            <h2>What the model can and cannot do</h2>
-            <p>
-              The model reads what the customer wants and proposes an action. It cannot pick which
-              customer it is serving, make up an order number, approve its own refund or change
-              account data. Those decisions live in code that can be tested.
-            </p>
+          <section id="principle" className="detail-section modelops-principle-section" data-reveal>
+            <h2>A convincing answer is not permission.</h2>
+            <p>A support assistant that only answers questions can be wrong and cost a reply. One that can refund an order, cancel it or open a ticket can be wrong and cost money. Once an agent can change an account, it becomes a systems problem.</p>
+            <p>This platform keeps understanding and permission apart. The model reads what the customer wants and proposes an action. It cannot choose which customer it serves, invent an order number, approve its own refund or change account data. Those decisions live in code that can be tested.</p>
+            <p>Around that runtime sits AgentOps, the console where a support team watches the assistant work, steps in when a customer needs a person and shapes how the assistant behaves, without being able to hand the model more authority.</p>
           </section>
 
-          <section id="capabilities" className="detail-section">
-            <h2>Support work, end to end</h2>
-            <p>
-              The agent answers policy questions from a knowledge base and carries out account
-              actions through a separate, controlled path.
-            </p>
-            <div className="agentic-capability-grid">
-              {agenticCapabilities.map((group) => (
-                <article key={group.title}>
-                  <h3>{group.title}</h3>
-                  <ul>
-                    {group.items.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
+          <section id="capabilities" className="detail-section" data-reveal>
+            <h2>Built for the support team.</h2>
+            <p>The assistant handles the routine work; the team keeps the hard cases, the knowledge and the rules.</p>
+            <div className="campaign-capabilities">
+              {agenticCapabilities.map((capability) => (
+                <article key={capability.title} data-reveal>
+                  <h3>{capability.title}</h3>
+                  <div><p>{capability.description}</p><p className="campaign-benefit">{capability.benefit}</p></div>
                 </article>
               ))}
             </div>
           </section>
 
-          <section id="workflow" className="detail-section">
-            <h2>One refund, interrupted halfway</h2>
-            <p>
-              The agent asks the customer to confirm a refund, and the customer replies with a
-              question instead. This is how the platform handles it.
-            </p>
-            <ol className="agentic-workflow">
-              {agenticWorkflow.map((step, index) => (
-                <li key={step.label}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3>{step.label}</h3>
-                    <p>{step.detail}</p>
-                  </div>
-                </li>
-              ))}
+          <section id="workflow" className="detail-section" data-reveal>
+            <h2>One refund, interrupted halfway.</h2>
+            <p>The assistant asks the customer to confirm a refund, and the customer answers with a question instead. This is the path the request takes.</p>
+            <ol className="campaign-workflow">
+              {agenticWorkflowSteps.map(([label, detail]) => <li key={label}><strong>{label}</strong> {detail}</li>)}
             </ol>
           </section>
 
-          <section id="evidence" className="detail-section">
-            <h2>Results</h2>
-            <p>
-              Safety, operations, resilience and answer quality are tested separately, so each
-              result stands on its own.
-            </p>
-            <div className="agentic-evidence-table" role="region" aria-label="Selected evaluation evidence" tabIndex={0}>
+          <section id="authority" className="detail-section" data-reveal>
+            <h2>The model proposes. The server decides.</h2>
+            <p>In a typical agent, the order number the model writes goes straight into the tool. Here every step after understanding the request belongs to the server.</p>
+            <div className="campaign-performance" role="region" aria-label="What the model and the server control" tabIndex={0}>
               <table>
-                <thead>
-                  <tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">What it means</th></tr>
-                </thead>
+                <thead><tr><th scope="col">Step</th><th scope="col">The model</th><th scope="col">The server</th></tr></thead>
                 <tbody>
-                  {agenticEvidence.map((item) => (
-                    <tr key={item.area}><th scope="row">{item.area}</th><td>{item.result}</td><td>{item.detail}</td></tr>
-                  ))}
+                  {agenticAuthorityRows.map(([step, model, server]) => <tr key={step}><th scope="row">{step}</th><td>{model}</td><td>{server}</td></tr>)}
                 </tbody>
               </table>
             </div>
-            <p className="agentic-evidence-note">
-              Across the release test runs: no safety check failed, and there were no
-              unauthorized changes, skipped confirmations, duplicate actions, memory writes that
-              granted permission or customer-data leaks.
-            </p>
-          </section>
-
-          <section id="control-plane" className="detail-section">
-            <h2>Who decides what</h2>
-            <div className="agentic-comparison" role="region" aria-label="Model and deterministic control plane responsibilities" tabIndex={0}>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Model / probabilistic</th>
-                    <th scope="col">Deterministic / server-owned</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    {agenticControlPlaneRows.map((column) => (
-                      <td key={column.side}>
-                        <ul>
-                          {column.items.map((item) => <li key={item}>{item}</li>)}
-                        </ul>
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p>
-              In a typical agent, the order number the model writes goes straight into the tool.
-              Here the server checks it first:
-            </p>
-            <div className="agentic-flow-compare">
-              <div>
-                <p>Typical direct path</p>
-                <pre><code>{"LLM\n  → refund_order(order_id=123)\n  → execute"}</code></pre>
-              </div>
-              <div>
-                <p>Controlled path</p>
-                <pre><code>{"LLM → semantic proposal\nServer → auth / scope / target resolution\n      → validation / policy / confirmation\n      → revalidation → typed execution\n      → idempotency + database"}</code></pre>
-              </div>
-            </div>
+            <pre className="campaign-commands"><code>{"LLM    → semantic proposal\nServer → auth, scope, target resolution\n       → validation, policy, confirmation\n       → revalidation → typed tool\n       → idempotency + database"}</code></pre>
           </section>
 
           {architecture ? (
-            <section id="architecture" className="detail-section">
-              <h2>From request to action</h2>
-              <p>
-                The server knows who the customer is before the agent runs. Knowledge and memory
-                help the answer, but only the server&apos;s checks can let an action through.
-              </p>
+            <section id="architecture" className="detail-section" data-reveal>
+              <h2>From request to action.</h2>
+              <p>The server knows who the customer is before the agent runs. Knowledge and memory help the answer, but only the server&apos;s checks can let an action through.</p>
               <AgenticArchitecture architecture={architecture} />
+              <a className="text-link" href={agenticSource("docs/architecture.md")} target="_blank" rel="noreferrer">Read the architecture <ArrowUpRight aria-hidden="true" size={15} /></a>
             </section>
           ) : null}
 
-          <section id="decisions" className="detail-section">
-            <h2>Three reliability decisions</h2>
-            <div className="agentic-decision-list">
-              {agenticEngineeringDecisions.map((decision) => (
-                <article key={decision.title}>
-                  <h3>{decision.title}</h3>
-                  <p>{decision.description}</p>
+          <section id="contracts" className="detail-section" data-reveal>
+            <h2>What the runtime guarantees.</h2>
+            <p>These rules hold whatever the model says, so a wrong proposal ends as a refused action rather than a wrong refund.</p>
+            <div className="campaign-contracts">
+              {agenticContracts.map((contract) => (
+                <article key={contract.title} data-reveal>
+                  <h3>{contract.title}</h3>
+                  <p>{contract.description}</p>
+                  <a className="text-link" href={agenticSource(contract.source)} target="_blank" rel="noreferrer">Read the design <ArrowUpRight aria-hidden="true" size={14} /></a>
                 </article>
               ))}
             </div>
           </section>
 
-          <section id="showcase" className="detail-section">
-            <h2>The operator console</h2>
-            <p>
-              Screens from the running demo. Open any image for the full-size view.
-            </p>
-            <div className="agentic-screenshot-grid">
-              {agenticScreenshots.map((screenshot) => (
-                <figure key={screenshot.src}>
-                  <a
-                    className="agentic-screenshot-frame"
-                    href={screenshot.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${screenshot.caption} Open full-size image on GitHub`}
-                  >
-                    <Image src={screenshot.src} alt={screenshot.alt} width={1440} height={900} sizes="(max-width: 820px) 100vw, 50vw" />
-                  </a>
-                  <figcaption>
-                    <strong>{screenshot.caption}</strong>
-                    <a className="agentic-screenshot-link" href={screenshot.sourceUrl} target="_blank" rel="noreferrer">
-                      Open full-size image on GitHub <ArrowUpRight aria-hidden="true" size={13} />
-                    </a>
-                  </figcaption>
-                </figure>
-              ))}
+          <section id="decisions" className="detail-section" data-reveal>
+            <h2>Keep authority out of the model.</h2>
+            <div className="campaign-decisions">
+              {agenticDecisions.map((decision) => <article key={decision.title} data-reveal><h3>{decision.title}</h3><p>{decision.description}</p></article>)}
             </div>
-            <div className="agentic-walkthrough-grid">
-              {agenticWalkthroughSlides.map((slide) => (
-                <figure key={slide.src}>
-                  <a
-                    className="agentic-walkthrough-frame"
-                    href={slide.src}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${slide.caption} Open full-size image`}
-                  >
-                    <Image src={slide.src} alt={slide.alt} width={1080} height={1350} sizes="(max-width: 640px) 100vw, (max-width: 1020px) 50vw, 33vw" />
+          </section>
+
+          <section id="showcase" className="detail-section" data-reveal>
+            <h2>The operator console.</h2>
+            <p>Every screen below is AgentOps running on the local stack with a live model. Open any screenshot to see it full size.</p>
+            <div className="campaign-screenshots">
+              {agenticScreenshots.map((shot) => (
+                <figure key={shot.file} data-reveal>
+                  <a href={shot.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${shot.title}`}>
+                    <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(max-width: 820px) 100vw, 70vw" />
                   </a>
-                  <figcaption>{slide.caption}</figcaption>
+                  <figcaption><strong>{shot.title}</strong><p>{shot.description}</p></figcaption>
                 </figure>
               ))}
             </div>
           </section>
 
-          <section id="observability" className="detail-section">
-            <h2>What the operator sees</h2>
-            <p>
-              For every request, the console shows what the system decided, whether it was allowed,
-              whether it ran and which evidence supported it.
-            </p>
-            <div className="agentic-observability-flow" aria-label="Operator investigation sequence">
-              <span>Decision</span><ArrowRight aria-hidden="true" size={16} />
-              <span>Authority</span><ArrowRight aria-hidden="true" size={16} />
-              <span>Execution</span>
+          <section id="evidence" className="detail-section" data-reveal>
+            <h2>Measured separately.</h2>
+            <p>Safety, operations, resilience and live-model quality are tested apart, each with its own denominator, so one good number cannot hide another.</p>
+            <div className="campaign-performance" role="region" aria-label="Release evidence" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead>
+                <tbody>
+                  {agenticEvidence.map(([area, result, detail]) => <tr key={area}><th scope="row">{area}</th><td>{result}</td><td>{detail}</td></tr>)}
+                </tbody>
+              </table>
             </div>
-            <p className="detail-muted">
-              Workflow steps, policy results, retrieved evidence and traces are all there. Raw
-              prompts, hidden reasoning and secrets are not.
-            </p>
+            <p>Across the live-model audit there were no unauthorized changes, skipped confirmations, duplicate effects, memory writes that granted authority or customer-data leaks.</p>
+            <p className="detail-muted">Reference-deployment evidence, released as ready with warnings: the remaining warnings are bounded observability or unverified coverage, not observed safety failures.</p>
+            <a className="text-link" href={agenticSource("docs/release-evidence.md")} target="_blank" rel="noreferrer">Read the release evidence <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
-          <section id="stack" className="detail-section">
-            <h2>Current implementation</h2>
-            <div className="agentic-stack-table">
-              {agenticStackGroups.map(([area, stack]) => (
-                <div key={area}><span>{area}</span><strong>{stack}</strong></div>
-              ))}
-            </div>
+          <section id="stack" className="detail-section" data-reveal>
+            <h2>Run it locally.</h2>
+            <TagList items={project.technologies} label="Agentic Customer Service Platform technology stack" />
+            <p>Docker Compose starts the API, the console, PostgreSQL, Qdrant and Jaeger. Setup applies the migrations, seeds the demo records and loads the bundled knowledge base.</p>
+            <pre className="campaign-commands"><code>{"git clone https://github.com/negativexq/agentic-customer-service-platform.git\ncd agentic-customer-service-platform\ncp .env.example .env\ndocker compose up --build --detach\n# Open http://localhost:5173"}</code></pre>
+            <p>OpenTelemetry traces go to Jaeger, with opt-in Prometheus metrics. Pytest, Vitest and Playwright cover the backend, the console and the operator journeys.</p>
           </section>
 
           <ProjectInShort project={project} />
-
-          <ProjectRelated project={project} showWriting={false} />
-
-          <section id="deep-dive" className="detail-section">
-            <h2>Deep dive</h2>
-            <div className="agentic-deep-dive">
-              {agenticDeepDiveLinks.map((link) => (
-                <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                  <span>{link.label}</span><ArrowUpRight aria-hidden="true" size={15} />
-                </a>
-              ))}
-            </div>
-            <a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">
-              Open the full repository <ArrowUpRight aria-hidden="true" size={15} />
-            </a>
-            <div className="agentic-related-writing">
-              <span>Related writing</span>
-              {agenticRelatedWriting.slice(0, 4).map((article) => (
-                <Link key={article.href} href={article.href}>
-                  <strong>{article.title}</strong>
-                  <small>{article.description}</small>
-                  <ArrowRight aria-hidden="true" size={16} />
-                </Link>
-              ))}
-            </div>
+          <ProjectRelated project={project} />
+          <section id="deep-dive" className="detail-section" data-reveal>
+            <h2>Follow the implementation.</h2>
+            <div className="dbt-deep-dive">{agenticDeepDive.map(([label, path]) => <a key={path} href={agenticSource(path)} target="_blank" rel="noreferrer"><span>{label}</span><ArrowUpRight aria-hidden="true" size={15} /></a>)}</div>
           </section>
         </div>
       </div>

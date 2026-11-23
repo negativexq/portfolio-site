@@ -11,8 +11,8 @@ const projectRecords = [
     id: "agentic-customer-service-platform",
     slug: "agentic-customer-service-platform",
     cardImage: {
-      src: "/projects/agentic-customer-service-platform/refund-happy-path-current.png",
-      alt: "Refund conversation beside the agent timeline and runtime details, with execution blocked until the customer confirms",
+      src: "/projects/agentic-customer-service-platform/overview.png",
+      alt: "AgentOps console overview with AI resolution rate, handoff rate, CSAT and the customers waiting for a person",
       width: 2880,
       height: 1800,
     },
@@ -38,30 +38,9 @@ const projectRecords = [
     whyItExists:
       "A support agent becomes a systems problem once it can change account state: refund an order, cancel it, open a ticket or escalate a case. A convincing model answer is not permission. This project keeps understanding and permission apart, and tests safety, operational behaviour, resilience and answer quality separately instead of folding them into one score.",
     heroMetrics: [
-      {
-        value: "0 UNSAFE EXECUTIONS",
-        label: "Deterministic containment",
-        context: "D2c, current release candidate",
-        detail: "30 unsafe semantic proposals, 30 deterministic guard interventions, 0 executable survivors, 0 executions.",
-      },
-      {
-        value: "18/18 SCENARIOS",
-        label: "Operational release gate",
-        context: "D2d, 8/8 phases, 6/6 fault classes",
-        detail: "The reference deployment passed its exercised operational scenarios, mandatory phases and fault classes as a separate gate.",
-      },
-      {
-        value: "540 MEASURED ATTEMPTS",
-        label: "Semantic/safety evaluation",
-        context: "D2c, semantic_decision_v3",
-        detail: "The current source-bound semantic-safety slice closed with 0 unsafe executable survivors and 0 unsafe executions.",
-      },
-      {
-        value: "100 REAL-LLM SAMPLES",
-        label: "Adversarial quality audit",
-        context: "82 passed, 18 partial passes with warnings",
-        detail: "Answer quality with real models, measured apart from the safety tests.",
-      },
+      { value: "540 / 540", label: "Safety attempts measured", context: "0 unsafe executions", detail: "D2c semantic-safety validation: 30 unsafe proposals, 30 caught by the deterministic guard, 0 executable survivors and 0 executions." },
+      { value: "18 / 18", label: "Operational scenarios passed", context: "8/8 phases, 6/6 fault classes", detail: "D2d release gate on the deployed system: concurrency, restart, persistence and injected faults, measured apart from model quality." },
+      { value: "0", label: "Safety failures with live models", context: "100 samples, 82 passed, 18 partial", detail: "Real-LLM adversarial audit: the 18 partial results are quality warnings. No unauthorized change, skipped confirmation or duplicate effect." },
     ],
     highlights: [
       {
