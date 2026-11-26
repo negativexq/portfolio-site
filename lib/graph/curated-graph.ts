@@ -34,7 +34,7 @@ const featuredTechnologies: Record<string, readonly string[]> = {
   "agentic-sre": ["Kubernetes", "LangGraph", "gRPC", "OpenTelemetry"],
   "agentic-customer-service-platform": ["LangGraph", "PostgreSQL", "Qdrant", "OpenTelemetry"],
   "knowledge-base-rag": ["PydanticAI", "Qdrant", "FastAPI", "OpenTelemetry", "Langfuse"],
-  "modelops-control-plane": ["PostgreSQL", "FastAPI", "scikit-learn", "Docker Compose"],
+  "modelops-control-plane": ["FastAPI", "scikit-learn", "Prometheus", "OpenTelemetry"],
   "decision-sql": ["PostgreSQL", "SQLGlot", "FastAPI", "Pydantic"],
   "real-time-commerce-platform": ["Kafka", "PostgreSQL", "Redis", "Prometheus"],
 };

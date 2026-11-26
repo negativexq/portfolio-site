@@ -664,12 +664,12 @@ const architectures = {
   "modelops-control-plane": {
     projectId: "modelops-control-plane",
     description:
-      "The Control Plane holds the durable desired routing state (Deployment + TrafficAllocation + a model-scoped RoutingGeneration) and pushes it to a weighted router as a best-effort, restart-losable cache — never a version's host or port. Client traffic reaches stable and canary model-serving processes, tagged with a prediction_id that a delayed ground-truth label later joins against at read time. A stateless worker closes the loop: it evaluates policy over a fresh reliability window and an older, matured quality window, then advances, promotes, rolls back or freezes a rollout through the same API an operator uses — and periodically reconciles the router's observed config back to the database's desired state.",
+      "The control plane holds each model's desired traffic split with a monotonic revision and pushes it to the gateway, which only ever receives version-to-weight maps, never a host. The gateway applies a rate limit, sticky routing and a circuit breaker per version, forwards each prediction with a prediction_id, and reports one metric per request. A stateless worker evaluates the policy checks with confidence intervals over a fresh reliability window and an older, matured quality window, then steps, promotes, rolls back or freezes the rollout through the same API an operator uses, and reconciles the router's observed split back to the desired one.",
     paths: [
       {
         id: "traffic-path",
         label: "Prediction / traffic path",
-        summary: "The router owns the version → host mapping; an unhealthy selected target returns an error rather than silently failing over.",
+        summary: "A failed request is answered 503 and recorded against the version it was meant for, never sent to another version.",
         variant: "primary",
         layout: { type: "rows", rows: [3, 1] },
         stages: [
@@ -680,20 +680,20 @@ const architectures = {
           },
           {
             id: "weighted-router",
-            nodes: [{ id: "weighted-router", label: "Weighted Router", subtitle: "owns version → host mapping ({version, weight} only, never host/port)", variant: "service" }],
+            nodes: [{ id: "weighted-router", label: "Gateway", subtitle: "rate limit, sticky routing, circuit breaker per version", variant: "service" }],
             edge: { label: "routes", relation: "branch" },
           },
           {
             id: "models",
             nodes: [
               { id: "stable-model", label: "Stable Model", subtitle: "current version", variant: "service" },
-              { id: "canary-model", label: "Canary Model", subtitle: "candidate version, no fallback", variant: "service" },
+              { id: "canary-model", label: "Canary Model", subtitle: "candidate version, never failed over", variant: "service" },
             ],
             edge: { label: "emits", variant: "async" },
           },
           {
             id: "metrics-emit",
-            nodes: [{ id: "metrics-sink", label: "Control Plane", subtitle: "prediction_id-tagged metric, via POST /metrics (fire-and-forget)", variant: "control" }],
+            nodes: [{ id: "metrics-sink", label: "Control Plane", subtitle: "one prediction_id-tagged metric per request", variant: "control" }],
           },
         ],
       },
@@ -739,20 +739,20 @@ const architectures = {
           },
           {
             id: "windows",
-            nodes: [{ id: "windows", label: "Two Evaluation Windows", subtitle: "fresh reliability, matured quality", variant: "analyzer" }],
+            nodes: [{ id: "windows", label: "Two Evaluation Windows", subtitle: "fresh reliability, matured quality, drift", variant: "analyzer" }],
             edge: { label: "feeds" },
           },
           {
             id: "policy-engine",
-            nodes: [{ id: "policy-engine", label: "Policy Engine", subtitle: "7 checks, FAIL beats INCONCLUSIVE beats PASS", variant: "analyzer" }],
+            nodes: [{ id: "policy-engine", label: "Policy Engine", subtitle: "confidence intervals; FAIL beats INCONCLUSIVE beats PASS", variant: "analyzer" }],
             edge: { label: "verdict", relation: "branch" },
           },
           {
             id: "verdicts",
             nodes: [
-              { id: "pass", label: "PASS", subtitle: "advance, 10% → 25% → 50% → 100%", variant: "control" },
+              { id: "pass", label: "PASS", subtitle: "next step: 10% → 25% → 50%, then promote", variant: "control" },
               { id: "fail", label: "FAIL", subtitle: "automatic rollback", variant: "control" },
-              { id: "inconclusive", label: "INCONCLUSIVE", subtitle: "freeze for manual review", variant: "control" },
+              { id: "inconclusive", label: "INCONCLUSIVE", subtitle: "retry, then freeze for a human", variant: "control" },
             ],
           },
         ],

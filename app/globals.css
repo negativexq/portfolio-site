@@ -4695,22 +4695,6 @@ a {
   line-height: 1.65;
 }
 
-.modelops-screenshot-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-  margin-top: 1.8rem;
-}
-
-.modelops-screenshot-grid figure {
-  min-width: 0;
-  margin: 0;
-}
-
-.modelops-screenshot-grid figure:first-child {
-  grid-column: 1 / -1;
-}
-
 .modelops-screenshot-frame {
   display: block;
   overflow: hidden;
@@ -4733,53 +4717,6 @@ a {
 .modelops-screenshot-frame:hover img,
 .modelops-screenshot-frame:focus-visible img {
   opacity: 0.86;
-}
-
-.modelops-screenshot-grid figcaption {
-  display: grid;
-  gap: 0.4rem;
-  padding-top: 0.8rem;
-}
-
-.modelops-screenshot-grid figcaption strong {
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.modelops-screenshot-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  width: fit-content;
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.modelops-screenshot-link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.modelops-screenshot-grid figcaption span {
-  color: var(--muted);
-  font: 500 0.8125rem/1.4 var(--sans);
-  overflow-wrap: anywhere;
-}
-
-.modelops-observability-flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 1.7rem 0 1.3rem;
-  color: var(--accent);
-  font: 600 0.8125rem/1.3 var(--sans);
-}
-
-.modelops-observability-flow svg {
-  color: var(--muted);
 }
 
 .modelops-stack-table {
@@ -4805,16 +4742,6 @@ a {
   font-weight: 650;
 }
 
-.modelops-posture-section {
-  border: 1px solid var(--status-learning);
-  padding: clamp(1.3rem, 3vw, 2rem) !important;
-  background: color-mix(in srgb, var(--status-learning) 7%, var(--surface));
-}
-
-.modelops-posture-section p:last-child {
-  margin-bottom: 0;
-}
-
 .modelops-deep-dive {
   display: grid;
   margin-bottom: 1.2rem;
@@ -4837,67 +4764,14 @@ a {
   color: var(--accent);
 }
 
-.modelops-related-writing {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 2.4rem;
-  border-top: 1px solid var(--border);
-  padding-top: 1.4rem;
-}
-
-.modelops-related-writing > span {
-  color: var(--accent);
-  font: 600 0.8125rem/1.3 var(--sans);
-}
-
-.modelops-related-writing > a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.35rem 1rem;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 1rem;
-}
-
-.modelops-related-writing strong,
-.modelops-related-writing small {
-  grid-column: 1;
-}
-
-.modelops-related-writing strong {
-  font-size: 1rem;
-  line-height: 1.35;
-}
-
-.modelops-related-writing small {
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.55;
-}
-
-.modelops-related-writing svg {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  color: var(--accent);
-}
-
 @media (max-width: 820px) {
-  .modelops-capability-grid,
-  .modelops-screenshot-grid {
+  .modelops-capability-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .modelops-screenshot-grid figure:first-child {
-    grid-column: auto;
   }
 
   .modelops-decision-list article {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.55rem;
-  }
-
-  .modelops-posture-section {
-    padding: 1.3rem !important;
   }
 }
 
@@ -10189,6 +10063,7 @@ a.hero-pipeline-watch-label:focus-visible {
 .campaign-case-study .project-detail-hero h1 { max-width: 15ch; }
 .campaign-case-study .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .campaign-demo { display: block; width: 100%; height: auto; margin-top: 1.75rem; background: var(--surface); }
+.campaign-demo img { display: block; width: 100%; height: auto; }
 .campaign-workflow { display: grid; gap: 1.15rem; padding-left: 1.4rem; margin-top: 2rem; }
 .campaign-workflow li { padding-left: 0.4rem; line-height: 1.65; }
 .campaign-decisions { display: grid; gap: 1.75rem; }
