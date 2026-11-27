@@ -324,7 +324,7 @@ const architectures = {
   "real-time-commerce-platform": {
     projectId: "real-time-commerce-platform",
     description:
-      "Browser-driven scenarios publish commerce events to Kafka for at-least-once processing. The Event Processor coordinates through Redis, commits durable effects and outbox rows in PostgreSQL, explicitly publishes invalid or exhausted records to the DLQ, and a separate publisher emits fraud alerts. Prometheus and Grafana observe the local platform without changing processing outcomes.",
+      "Scenarios started from the console publish commerce events to Kafka for at-least-once processing. The Go processor takes a Redis lease, commits business state, fraud decisions and outbox rows in one PostgreSQL transaction per fetched batch, and publishes invalid or exhausted records to a dead-letter topic. A sink copies dead letters into PostgreSQL for triage and replay, and a separate publisher emits fraud alerts. Prometheus and Grafana observe the platform without changing processing outcomes.",
     paths: [
       {
         id: "request-flow",
@@ -340,11 +340,11 @@ const architectures = {
           },
           {
             id: "demo-web",
-            nodes: [{ id: "demo-web", label: "Demo Control Web", subtitle: "Next.js", variant: "client" }],
+            nodes: [{ id: "demo-web", label: "Console", subtitle: "Next.js", variant: "client" }],
           },
           {
             id: "demo-api",
-            nodes: [{ id: "demo-api", label: "Demo Control API", subtitle: "FastAPI", variant: "service" }],
+            nodes: [{ id: "demo-api", label: "Control API", subtitle: "FastAPI", variant: "service" }],
             edge: { label: "starts scenario" },
           },
           {
@@ -359,7 +359,7 @@ const architectures = {
           },
           {
             id: "event-processor",
-            nodes: [{ id: "event-processor", label: "Event Processor", subtitle: "partition-scoped handling", variant: "service" }],
+            nodes: [{ id: "event-processor", label: "Event Processor", subtitle: "Go, partition-scoped handling", variant: "service" }],
           },
         ],
       },
@@ -399,8 +399,9 @@ const architectures = {
       {
         id: "failure-path",
         label: "Confirmed failure path",
-        summary: "The processor owns dead-letter publication after validation failure or bounded retry exhaustion.",
+        summary: "The processor only publishes failures to Kafka; a separate sink makes them queryable, so a database outage cannot block the failure path.",
         variant: "failure",
+        layout: { type: "rows", rows: [2, 2] },
         stages: [
           {
             id: "processor-failure",
@@ -409,7 +410,17 @@ const architectures = {
           },
           {
             id: "dlq",
-            nodes: [{ id: "dlq", label: "commerce.events.dlq", subtitle: "confirmed DLQ delivery", variant: "queue" }],
+            nodes: [{ id: "dlq", label: "commerce.events.dlq", subtitle: "confirmed before the offset moves", variant: "queue" }],
+            edge: { label: "copied by", variant: "failure" },
+          },
+          {
+            id: "dlq-sink",
+            nodes: [{ id: "dlq-sink", label: "DLQ sink", subtitle: "idempotent on topic, partition, offset", variant: "service" }],
+            edge: { label: "triage, replay", variant: "failure" },
+          },
+          {
+            id: "dead-letters",
+            nodes: [{ id: "dead-letters", label: "dead_letters", subtitle: "replayable records go back to commerce.events", variant: "storage" }],
           },
         ],
       },
@@ -462,8 +473,8 @@ const architectures = {
       "The Event Processor—not the main Kafka topic—publishes invalid or exhausted records to commerce.events.dlq.",
       "PostgreSQL is the durable system of record; Redis contains reconstructible coordination state.",
       "Accepted event effects, fraud decisions, processed identity and outbox rows commit in one PostgreSQL transaction.",
-      "Kafka offsets commit in bounded per-partition batches (50 records or 100ms, whichever comes first), with a synchronous flush on idle, rebalance and shutdown; delivery is at least once and ordering is partition scoped.",
-      "Two independently evidenced changes — bounded offset-commit batching, then query-plan-driven PostgreSQL indexing — moved the isolated three-worker pipeline's sustainable capacity from ~750 to ~1,050 events/s (~40%) without weakening at-least-once correctness.",
+      "Kafka offsets commit in bounded per-partition batches (50 records or 100 ms), flushed on idle, rebalance and shutdown, and never past an unresolved record; delivery is at least once and ordering is partition scoped.",
+      "The new events of each fetched batch, up to 50, commit in one PostgreSQL transaction; a failed batch is retried one event at a time.",
     ],
   },
   "knowledge-base-rag": {

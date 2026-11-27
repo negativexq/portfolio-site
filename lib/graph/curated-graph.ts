@@ -36,7 +36,7 @@ const featuredTechnologies: Record<string, readonly string[]> = {
   "knowledge-base-rag": ["PydanticAI", "Qdrant", "FastAPI", "OpenTelemetry", "Langfuse"],
   "modelops-control-plane": ["FastAPI", "scikit-learn", "Prometheus", "OpenTelemetry"],
   "decision-sql": ["PostgreSQL", "SQLGlot", "FastAPI", "Pydantic"],
-  "real-time-commerce-platform": ["Kafka", "PostgreSQL", "Redis", "Prometheus"],
+  "real-time-commerce-platform": ["Go", "Kafka", "PostgreSQL", "Redis"],
 };
 
 // A bounded selection of shared foundations and defining technologies.

@@ -1,270 +1,102 @@
 export const commerceProjectUrl = "https://omerfkoc.dev/projects/real-time-commerce-platform";
 
+const repo = "https://github.com/negativexq/real-time-commerce-platform";
+export const commerceSource = (path: string) => `${repo}/blob/main/${path}`;
+
 export const commerceMeta = {
-  image: "/projects/real-time-commerce-platform/event-lifecycle.svg",
-  imageAlt: "Event lifecycle from Kafka delivery through idempotent persistence and offset commit.",
+  image: "/projects/real-time-commerce-platform/overview.png",
+  imageAlt: "The console's Overview: throughput, p95 latency, consumer lag, fraud alerts, dead letters and outbox backlog above the event pipeline from generator to outbox publisher.",
   keywords: [
     "event-driven commerce",
     "Kafka at-least-once processing",
-    "idempotent consumers",
+    "idempotent consumer",
     "transactional outbox",
-    "distributed systems reliability",
-    "Kafka performance engineering",
+    "Go Kafka consumer",
+    "dead letter queue replay",
   ],
 } as const;
 
 export const commerceCapabilities = [
-  {
-    title: "Commerce events",
-    items: [
-      "Registrations, browsing, carts, orders and payments",
-      "Refund journeys with partition-scoped causal ordering",
-      "Versioned event envelopes with one validation boundary",
-    ],
-  },
-  {
-    title: "Durable outcomes",
-    items: [
-      "PostgreSQL business and fraud state",
-      "Deterministic fraud evaluations and explainable alerts",
-      "Transactional outbox for derived Kafka events",
-    ],
-  },
-  {
-    title: "Failure and operations",
-    items: [
-      "Bounded retry and confirmed DLQ handling",
-      "Interactive scenarios, run history and health views",
-      "Prometheus metrics and provisioned Grafana dashboards",
-    ],
-  },
+  { title: "Generate realistic journeys", description: "Seeded personas, from normal shoppers to bots, account takeovers and discount hunters, produce versioned events in a valid order: sessions, carts, orders, payments and refunds. Eight fixed scenarios bound the count and rate.", benefit: "Every run is repeatable from its seed, so a result can be checked again." },
+  { title: "Apply each event once", description: "Delivery is at least once. A Redis lease stops two workers from processing the same event at the same time, and PostgreSQL uniqueness rejects a second durable effect.", benefit: "A redelivered payment is recognised and skipped instead of charging an order twice." },
+  { title: "Commit atomically", description: "Business state, the fraud decision and the outbox row for one event commit in one transaction. The Kafka offset moves only after that, in bounded batches that never skip an unresolved record.", benefit: "A crash at any point leaves either everything or nothing, and the event comes back." },
+  { title: "Score fraud as it streams", description: "Deterministic rules, among them payment velocity, failed-payment bursts, new devices, country mismatch and refund abuse, produce APPROVE, REVIEW or BLOCK with an explainable score. Alerts leave through a transactional outbox.", benefit: "Every alert names the rules it matched and is published only if its decision committed." },
+  { title: "Keep failures recoverable", description: "Transient failures retry with capped, jittered backoff. Invalid or exhausted records go to a dead-letter topic, a sink copies them into PostgreSQL, and the console triages, discards or replays them.", benefit: "Replay is offered only for failures where a second try can succeed." },
 ] as const;
 
-export const commerceFailureWorkflow = [
-  {
-    label: "Event delivered",
-    detail: "Kafka delivers a commerce event to the processor with manual offset management and partition-scoped ordering.",
-  },
-  {
-    label: "Lease and transaction",
-    detail: "Redis coordinates active ownership while PostgreSQL records the event identity, business effect, fraud result and outbox row in one transaction.",
-  },
-  {
-    label: "Crash after commit",
-    detail: "The process stops before Redis completion and the Kafka offset commit. The database effect is already durable, but the offset remains uncommitted.",
-  },
-  {
-    label: "Redelivery is expected",
-    detail: "The lease expires and Kafka redelivers the event. The durable processed_events ledger recognizes the same event and its digest.",
-  },
-  {
-    label: "Safe replay",
-    detail: "Business writes, fraud evaluation and outbox insertion do not run a second time. The duplicate is acknowledged without creating a second effect.",
-  },
-  {
-    label: "Derived event recovery",
-    detail: "A separate outbox publisher retries committed fraud alerts. A pending row remains available when publisher delivery is interrupted.",
-  },
+export const commerceProcessorSteps = [
+  ["Validate.", "One shared envelope and payload registry checks the record. An invalid contract goes straight to the dead-letter topic."],
+  ["Lease.", "A token-checked Redis lease reserves the event. If it is already completed the record is a duplicate and is skipped; if another worker holds it, the record stays unresolved and its offset is not committed."],
+  ["Write once.", "Business state, the fraud decision, the processed_events row and the outbox row commit in one PostgreSQL transaction, together with the other new events of the same fetched batch."],
+  ["Retry or dead-letter.", "A transient error retries with capped, jittered backoff. A permanent error, or retries running out, releases the lease and publishes the record to the dead-letter topic, confirmed before going further."],
+  ["Mark complete.", "After the commit Redis records the event as completed, so a redelivery is recognised quickly. If Redis forgets, PostgreSQL uniqueness still refuses a second effect."],
+  ["Commit the offset.", "Offsets are committed per partition in contiguous batches of 50 records or 100 ms, flushed on idle, rebalance and shutdown, and never past an unresolved record."],
 ] as const;
 
-export const commerceDeliveryRows = [
-  {
-    side: "Kafka delivery semantics",
-    items: [
-      "At-least-once delivery",
-      "Manual offset commits",
-      "Partition-scoped ordering",
-      "Redelivery after an unresolved commit",
-    ],
-  },
-  {
-    side: "Application correctness",
-    items: [
-      "Redis leases coordinate active processing",
-      "PostgreSQL is the durable system of record",
-      "Processed-event uniqueness makes replay harmless",
-      "Business effects and outbox rows commit atomically",
-    ],
-  },
+export const commerceGuarantees = [
+  ["No lost events", "Offsets are committed only after terminal handling: applied, recognised as a duplicate, or confirmed in the dead-letter topic."],
+  ["No double effects", "A Redis token-checked lease coordinates active work, and PostgreSQL uniqueness on processed_events and business keys protects durable effects even if Redis forgets."],
+  ["Alerts follow decisions", "Fraud alerts and outbox rows commit with the decision. A separate publisher claims committed rows and publishes at least once."],
+  ["Ordering", "Per partition, with events keyed by customer. There is no global order."],
 ] as const;
 
-export const commerceEngineeringDecisions = [
-  {
-    title: "Idempotency is layered on purpose",
-    description:
-      "Redis is the fast coordination path with token-checked leases. PostgreSQL's processed_events ledger is the durable safety net when a lease expires, Redis loses state, or a crash occurs after commit. Neither layer is treated as sufficient by itself.",
-  },
-  {
-    title: "The transaction owns the business boundary",
-    description:
-      "The ledger insert, commerce repositories, fraud evaluation, alert and transactional-outbox row share one PostgreSQL transaction. The alert cannot commit without the outbox fact that it needs to be published.",
-  },
-  {
-    title: "Failure handling is bounded and explicit",
-    description:
-      "Only classified transient failures retry with capped backoff. Invalid or exhausted records follow a confirmed DLQ path, while contiguous terminal offsets prevent the consumer from committing past an unresolved gap.",
-  },
-  {
-    title: "Performance follows evidence, not a headline",
-    description:
-      "The project separates Demo full-path throughput from the isolated processor benchmark. Offset-commit batching moved the isolated boundary from about 750 to 900 events/s; query-plan-aware indexes and a fresh sweep established about 1,050 events/s as the highest clearly sustainable point for that workload.",
-  },
-  {
-    title: "Throughput without correctness is not capacity",
-    description:
-      "A processor can report 1,200 events/s while receiving 1,300 and still be falling behind, so service rate alone proves nothing. A rate counts as sustainable only when arrival and service track each other with a flat Kafka lag slope, and only when the run also passes its correctness gate: injected event IDs match durable processed_events rows, no unexpected DLQ or integrity errors remain, source lag and pending outbox work drain to zero, and fraud evaluations match the count of eligible events. A higher number bought by dropping or weakening work is not a higher ceiling.",
-  },
-  {
-    title: "The generator labels behavior, the detector never reads the label",
-    description:
-      "Personas drive generation: account_takeover produces device and country changes, payment retries and rapid high-value activity, while bot produces bounded catalogue scanning. The fraud path never sees any of that. Its rules read observed facts from sessions, orders, payments and refunds, and persona names are not inputs to the fraud context. Detection is therefore measured against behavior rather than against the label that produced it, so changing a threshold changes the result.",
-  },
-  {
-    title: "Capacity is a workload question, not a number",
-    description:
-      "Fraud-eligible events take a longer path: extra customer, order and payment context reads, fraud evaluation and fraud persistence. Measuring across compositions showed the observed ceiling moving from about 1,075 to about 1,600 events/s as that share falls to zero, so quoting one throughput figure without its workload is incomplete. Fraud-eligible share is not the fraud detection rate, and a 0% workload contains no eligible events rather than disabling fraud processing.",
-  },
+export const commerceContracts = [
+  { title: "A dead letter is confirmed before the offset moves", description: "The processor publishes a failed record and waits for Kafka to confirm it before committing the source offset, so a crash in between redelivers the event instead of losing it.", source: "docs/event-processor.md" },
+  { title: "A database outage cannot block the failure path", description: "The processor only publishes failures to Kafka. A separate sink, idempotent on topic, partition and offset, copies them into PostgreSQL.", source: "docs/event-processor.md" },
+  { title: "Replay changes status only after delivery", description: "A replay re-publishes the original key, value and headers to the source topic. The row stays locked while it sends, and its status changes only after Kafka confirms delivery.", source: "README.md#the-dead-letter-loop" },
+  { title: "Alerts never outrun their decision", description: "The outbox row commits in the same transaction as the fraud alert it carries. If the publisher crashes mid-send, the row is still pending and is published on the next pass.", source: "docs/fraud-engine.md" },
 ] as const;
 
-export const commerceVisuals = [
-  {
-    src: "/projects/real-time-commerce-platform/event-lifecycle.svg",
-    alt: "Event lifecycle diagram showing Kafka delivery, Redis idempotency, a PostgreSQL transaction, outbox persistence, and a safe offset commit.",
-    caption:
-      "Full lifecycle: the durable ledger, business state, fraud result and outbox row commit together before the source offset advances.",
-    source: "docs/architecture/event-lifecycle.svg",
-    sourceUrl:
-      "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/architecture/event-lifecycle.svg",
-    width: 920,
-    height: 1690,
-  },
-  {
-    src: "/projects/real-time-commerce-platform/failure-recovery.svg",
-    alt: "Failure recovery timeline showing a crash after PostgreSQL commit, Kafka redelivery, Redis lease expiry, and durable duplicate suppression.",
-    caption:
-      "Crash recovery: the offset is intentionally left uncommitted, so redelivery can consult durable truth instead of repeating the business effect.",
-    source: "docs/architecture/failure-recovery.svg",
-    sourceUrl:
-      "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/architecture/failure-recovery.svg",
-    width: 920,
-    height: 1160,
-  },
-  {
-    src: "/projects/real-time-commerce-platform/event-processing-sequence.svg",
-    alt: "Event-processing sequence diagram across the producer, Kafka, consumer, Redis and PostgreSQL, including crash points and retry path.",
-    caption:
-      "Sequence view: commit order, crash points and retry behavior are visible across Kafka, Redis and PostgreSQL.",
-    source: "docs/architecture/event-processing-sequence.svg",
-    sourceUrl:
-      "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/architecture/event-processing-sequence.svg",
-    width: 1100,
-    height: 1280,
-  },
+export const commerceDecisions = [
+  { title: "Two layers of idempotency", description: "Redis alone is fast but reconstructible: a restart or an expired lease can forget an event. PostgreSQL alone pays a database round trip for every record. Redis answers the common case and coordinates workers; the processed_events ledger is the authority when Redis cannot answer." },
+  { title: "At least once, applied once", description: "Exactly-once across Kafka and PostgreSQL would need a second coordination protocol. Instead the consumer is idempotent: duplicates are expected, and every write path is built to tolerate them." },
+  { title: "Port the processor when the numbers say so", description: "The Go processor replaced the Python one only after an A/B on the unchanged benchmark, from the same reset state. Go held 1,400 evt/s where Python fell behind, at about 19 times lower p95 latency and 30–35% less CPU." },
+  { title: "One transaction per batch", description: "Every event used to pay for its own COMMIT. Committing the new events of each fetched batch together cut PostgreSQL commits from about 900–1,700 a second to 40–55. A failed batch is retried one event at a time, so one bad event never takes the others down." },
+  { title: "Replay only what can succeed", description: "Only retry-exhausted and missing-dependency records are marked replayable. The others fail the same way every time, so the console offers triage and bulk discard instead of a button that cannot work." },
 ] as const;
 
-export const commerceEvidence = [
-  {
-    area: "Isolated sustainable capacity",
-    result: "~750 → ~1,050 evt/s (+40%)",
-    detail:
-      "Three workers and three Kafka partitions on the isolated Kafka → processor → persistence path, under a workload of about 42.8% fraud-eligible events. ~1,075 evt/s was the highest near-line-rate observation for that workload and ~1,100 evt/s the transition candidate.",
-  },
-  {
-    area: "Workload-sensitive ceiling",
-    result: "1,075 → 1,600 evt/s observed",
-    detail:
-      "There is no single workload-independent ceiling. As the fraud-eligible share falls from about 42.8% to 0%, the highest near-line-rate observation rises from 1,075 to about 1,600 evt/s. Rows come from separate benchmark state regimes, so this is a sensitivity study rather than an authoritative capacity curve.",
-  },
-  {
-    area: "Offset-commit optimization",
-    result: "125,669 → 4,385 commit calls",
-    detail:
-      "Bounded per-partition contiguous batching reduced commit calls by about 28.6x and moved the earlier sustainable boundary from ~750 to ~900 evt/s.",
-  },
-  {
-    area: "Query-plan evidence",
-    result: "10.897 → 0.253 ms",
-    detail:
-      "Measured recent-payment lookup after aligning PostgreSQL indexes with the equality, range and descending-timestamp access pattern. This is query execution time, not end-to-end latency.",
-  },
-  {
-    area: "Demo full path",
-    result: "49.843 → 97.934 evt/s median",
-    detail:
-      "The interactive Demo Control path improved after generator hot-path and pacing fixes. It is intentionally separate from the isolated processor capacity result.",
-  },
+export const commerceRuntimeAb = [
+  ["1,200 evt/s", "Python", "1,197", "235 ms", "2 of 2"],
+  ["1,200 evt/s", "Go", "1,197", "51 ms", "2 of 2"],
+  ["1,400 evt/s", "Python", "1,371", "1,686 ms", "0 of 2"],
+  ["1,400 evt/s", "Go", "1,395", "89 ms", "2 of 2"],
+  ["1,700 evt/s", "Python", "1,477", "12,939 ms", "0 of 2"],
+  ["1,700 evt/s", "Go", "1,676", "1,065 ms", "0 of 2"],
 ] as const;
 
-export const commerceWorkloadCapacity = [
-  { share: "~42.8% (historical baseline)", nearLineRate: "1,075 evt/s", transition: "1,100 evt/s" },
-  { share: "~20%", nearLineRate: "1,200 evt/s", transition: "1,300 evt/s" },
-  { share: "~10%", nearLineRate: "1,400 evt/s", transition: "1,500–1,600 evt/s" },
-  { share: "~5%", nearLineRate: "Near line rate through 1,500–1,600 evt/s", transition: "Boundary not fully resolved" },
-  { share: "0%", nearLineRate: "1,600 evt/s", transition: "1,700 evt/s" },
+export const commerceGroupCommit = [
+  ["One transaction per event", "2,572 evt/s", "~2,220 evt/s"],
+  ["One per batch (default)", "3,018 evt/s", "~2,800 evt/s"],
 ] as const;
 
-export const commerceStackGroups = [
-  ["Backend", "Python 3.12 + FastAPI + Pydantic v2 + psycopg 3"],
-  ["Messaging", "Apache Kafka 3.9 KRaft + confluent-kafka"],
-  ["Persistence", "PostgreSQL 17 + Redis 7"],
-  ["Frontend", "Next.js App Router + React + Tailwind + Recharts"],
-  ["Observability", "Prometheus + Grafana + exporters + prometheus-client"],
-  ["Verification", "Ruff + mypy + pytest + Vitest"],
-  ["Runtime", "Docker Compose + GNU Make"],
+const shot = (file: string, width: number, height: number) => ({
+  file,
+  src: `/projects/real-time-commerce-platform/${file}`,
+  width,
+  height,
+});
+
+// Screenshots and recordings from the repository README.
+export const commerceScreenshots = [
+  { ...shot("overview.png", 2880, 1800), title: "See the whole pipeline", description: "Six KPIs with short trends, the pipeline stage by stage and service levels against their alert limits. Ten open tabs cost Prometheus no more than one.", alt: "Overview: throughput, p95 latency, consumer lag, fraud alerts, dead letters and outbox backlog; the event pipeline from generator to outbox publisher; service-level gauges." },
+  { ...shot("scenarios.png", 2880, 1864), title: "Start a scenario", description: "Eight fixed scenarios, each with a stated purpose. Count, rate, seed and anomalies are bounded on the server, and mixed traffic takes a persona distribution.", alt: "Scenarios page: the catalog with Mixed traffic selected, its persona distribution, event count, rate and seed, and the Start scenario button." },
+  { ...shot("run-live.gif", 1280, 501), title: "Watch a run live", description: "Progress streams over Server-Sent Events: generated and processed counts, dead letters and fraud decisions as they are made.", alt: "A mixed-traffic run in progress: the generated percentage climbing, processed events keeping pace, dead letters, and approve, review and block counts growing." },
+  { ...shot("runs.png", 2880, 1800), title: "Keep every run", description: "Each run's exact outcome is read from PostgreSQL rather than Prometheus, so its numbers never drift with a scrape interval.", alt: "Runs page: run history with scenario, status, events, decisions and start time." },
+  { ...shot("fraud.png", 2880, 1800), title: "Read every fraud decision", description: "Decisions across runs, alerts by severity, and each alert's score, decision, matched rules and whether the outbox has published it.", alt: "Fraud page: 20,165 decisions split into approve, review and block, alerts by severity, and the latest alerts with matched rules and publication state." },
+  { ...shot("dlq.png", 2880, 1800), title: "Triage dead letters", description: "Every record the processor could not apply, grouped by status and failure category. Replayable categories are marked; the rest can be triaged or discarded in bulk.", alt: "Dead letters page: records waiting for a look, counts by status, failure categories with Replayable badges and bulk actions, and the most recent records." },
+  { ...shot("dlq-drawer.png", 2880, 1800), title: "Follow a replay", description: "The original payload and headers, why it failed and where it came from. If a replay dead-letters again, the drawer links the new record.", alt: "A dead letter's drawer: a replayed record whose replay failed again, with a link to the new record, the reason, source partition and offset, the payload, headers and triage actions." },
+  { ...shot("infrastructure-alert.png", 2880, 1800), title: "See an alert fire", description: "The DLQ sink was stopped on purpose, and DLQSinkDown fired a minute later. Critical alerts stay in the bell until they resolve.", alt: "Infrastructure page with the alerts popover open: DLQ sink is down, a critical alert, and the DLQ Sink row marked Down." },
+  { ...shot("grafana.png", 2880, 1800), title: "Watch it in Grafana", description: "Commerce Platform Overview, one of seven provisioned dashboards: lag, rates, processing p50/p95/p99, dead letters, duplicates, fraud and outbox.", alt: "Grafana Commerce Platform Overview: health, consumer lag, received and processed rates, processing latency, DLQ and duplicate rate, fraud decisions, alerts and pending outbox rows." },
 ] as const;
 
-export const commerceDeepDiveLinks = [
-  {
-    label: "Architecture and failure recovery",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/architecture/README.md",
-  },
-  {
-    label: "Performance report",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/performance-report.md",
-  },
-  {
-    label: "Demo Control Center",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/demo-control-center.md",
-  },
-  {
-    label: "Observability",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/observability.md",
-  },
-  {
-    label: "Benchmark methodology",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/deep-dives/benchmark-methodology.md",
-  },
-  {
-    label: "Scenario generation",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/deep-dives/scenario-generation.md",
-  },
-  {
-    label: "Fraud decision strategy",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/deep-dives/fraud-decision-strategy.md",
-  },
-  {
-    label: "Fraud workload profiles",
-    href: "https://github.com/negativexq/real-time-commerce-platform/blob/main/docs/deep-dives/fraud-workload-profiles.md",
-  },
-] as const;
-
-export const commerceRelatedWriting = [
-  {
-    href: "/writing/building-reliable-kafka-event-processing-platform",
-    title: "Building a Reliable Kafka Event Processing Platform",
-    description:
-      "The longer case study: delivery semantics, failure recovery, transaction boundaries and benchmark-driven performance work.",
-  },
-  {
-    href: "/writing/kafka-at-least-once-idempotency",
-    title: "At-Least-Once Kafka Without Duplicate Side Effects",
-    description:
-      "How Redis leases, a durable event ledger, bounded retry and careful offsets make replay safe.",
-  },
-  {
-    href: "/writing/transactional-outbox-kafka",
-    title: "Transactional Outbox: Closing the Database–Kafka Failure Window",
-    description:
-      "Why the database fact and the event-to-publish fact must commit together before a publisher takes over.",
-  },
+export const commerceDeepDive = [
+  ["Architecture and failure recovery", "docs/architecture/README.md"],
+  ["Design decisions", "docs/architecture/design-decisions.md"],
+  ["Event processor", "docs/event-processor.md"],
+  ["Go processor", "services/event_processor_go/README.md"],
+  ["Runtime A/B: Python vs Go", "artifacts/benchmark/runtime-ab-20261127/README.md"],
+  ["Group commit A/B", "artifacts/benchmark/group-commit-ab-20261128/README.md"],
+  ["Performance report", "docs/performance-report.md"],
+  ["Fraud engine and outbox", "docs/fraud-engine.md"],
+  ["Observability", "docs/observability.md"],
 ] as const;
