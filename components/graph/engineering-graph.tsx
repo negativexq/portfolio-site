@@ -15,6 +15,7 @@ import { GraphDetailPanel } from "./graph-detail-panel";
 gsap.registerPlugin(useGSAP);
 
 const projectColors: Record<string, string> = {
+  "project:agent-reliability-platform": "#9abfc7",
   "project:ml-platform-infrastructure": "#b6c99a",
   "project:modelops-control-plane": "#b6c99a",
   "project:agentic-sre": "#9abfc7",
@@ -187,7 +188,8 @@ export default function EngineeringGraph({ data }: { data: EngineeringGraphData 
           "project:smart-campaign-composer": { x: 9, y: -2 },
           "project:real-time-commerce-platform": { x: -9, y: -11 },
           "project:decision-sql": { x: 9, y: -11 },
-          "project:knowledge-base-rag": { x: 0, y: -18.5 },
+          "project:knowledge-base-rag": { x: 8, y: -17 },
+          "project:agent-reliability-platform": { x: -4.5, y: -22 },
           "technology:kubernetes": { x: 0, y: 16.5 },
           "technology:mlflow": { x: -4.5, y: 12 },
           "technology:langgraph": { x: 4.5, y: 12 },
@@ -198,8 +200,8 @@ export default function EngineeringGraph({ data }: { data: EngineeringGraphData 
           "technology:fastapi": { x: 4.5, y: -9 },
           "technology:kafka": { x: -9, y: -15.5 },
           "technology:qdrant": { x: 0, y: -13.5 },
-          "technology:pydanticai": { x: -5, y: -17.5 },
-          "technology:langfuse": { x: 5, y: -17.5 },
+          "technology:pydanticai": { x: 3.5, y: -19.5 },
+          "technology:langfuse": { x: 4, y: -15.5 },
         };
         position = overviewPositions[node.id] ?? position;
       }
@@ -387,7 +389,7 @@ export default function EngineeringGraph({ data }: { data: EngineeringGraphData 
       {area !== "all" ? <p className="atlas-area-status" role="status">{GRAPH_AREAS.find((item) => item.id === area)?.label}: {projects.filter((node) => node.metadata.areas?.includes(area)).length} {projects.filter((node) => node.metadata.areas?.includes(area)).length === 1 ? "project" : "projects"} highlighted. Other areas remain visible.</p> : null}
       <div className={`atlas-workspace${!activeProjectId ? " is-overview" : ""}${inspectedNode ? " has-selection" : ""}`}>
         <div className="atlas-stage">
-          <div ref={containerRef} className="atlas-canvas" data-layout-motion="idle" data-camera-motion="idle" role="img" aria-label={activeProject ? `${activeProject.label} with ${visibleData.nodes.length - 1} key technologies and concepts. Use the project selector or relationships panel for keyboard access.` : "Ömer Faruk Koç connected to nine core projects, with twelve technology nodes linking and defining the work. Use the project selector below for keyboard access."} />
+          <div ref={containerRef} className="atlas-canvas" data-layout-motion="idle" data-camera-motion="idle" role="img" aria-label={activeProject ? `${activeProject.label} with ${visibleData.nodes.length - 1} key technologies and concepts. Use the project selector or relationships panel for keyboard access.` : "Ömer Faruk Koç connected to ten core projects, with twelve technology nodes linking and defining the work. Use the project selector below for keyboard access."} />
           <div className="atlas-stage-caption">
             {selectedEdge ? <div className="atlas-relationship" role="status"><strong>{nodeById.get(selectedEdge.source)?.canvasLabel}</strong><span>{getRelationshipVisual(selectedEdge.type).label} {getRelationshipVisual(selectedEdge.type).directed ? "→" : "↔"} {nodeById.get(selectedEdge.target)?.canvasLabel}</span></div> : <>
             <strong>{activeProject ? "One system, up close." : "My engineering network."}</strong>
@@ -416,7 +418,7 @@ export default function EngineeringGraph({ data }: { data: EngineeringGraphData 
         {data.nodes.filter((node) => node.type === "technology" && node.metadata.overview).map((node) => <button type="button" key={node.id} aria-pressed={inspectedId === node.id} onClick={() => selectNode(node.id)}>{node.label}</button>)}
       </nav> : null}
       <p className="atlas-footnote">{activeProject ? `${visibleData.nodes.length - 1} selected foundations, evidence in the details panel` : "Built: my work. Uses: documented technology. Related: documented project relationship."} <span>Drag to pan, scroll to zoom, Esc for overview</span></p>
-      <p className="sr-only" aria-live="polite">{inspectedNode ? `${inspectedNode.label} selected.` : "Ömer Faruk Koç at the center, connected to nine core projects and twelve technologies."}</p>
+      <p className="sr-only" aria-live="polite">{inspectedNode ? `${inspectedNode.label} selected.` : "Ömer Faruk Koç at the center, connected to ten core projects and twelve technologies."}</p>
     </div>
   );
 }

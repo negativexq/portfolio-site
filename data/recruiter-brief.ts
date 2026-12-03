@@ -36,6 +36,10 @@ export const recruiterBrief = {
   ],
   projects: [
     {
+      id: "agent-reliability-platform",
+      purpose: "Decides whether a new version of an AI agent is safe to ship: it tests what the agent actually did, under faults and attacks, lets a fixed policy block or pass the release, and keeps checking it in production.",
+    },
+    {
       id: "ml-platform-infrastructure",
       purpose: "A self-hosted platform for running ML on Kubernetes: scheduled scoring jobs, versioned datasets, model monitoring and serving.",
     },

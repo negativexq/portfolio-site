@@ -6,7 +6,7 @@ export const journeySource = (path: string) => `${repo}/blob/main/${path}`;
 export const customerJourneyProject: Project = {
   id: "customer-journey-composer",
   slug: "customer-journey-composer",
-  order: 6,
+  order: 7,
   title: "Customer Journey Composer",
   seoTitle: "Customer Journey Composer: AI-Proposed Journeys on a Durable Runtime",
   metaDescription: "Turn a plain-language brief into a customer journey on a visual canvas. AI proposes, a person approves, and a Go runtime on PostgreSQL runs each published version.",

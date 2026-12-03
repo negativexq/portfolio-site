@@ -1,0 +1,100 @@
+export const agentReliabilityProjectUrl = "https://omerfkoc.dev/projects/agent-reliability-platform";
+
+const repo = "https://github.com/negativexq/agent-reliability-platform";
+export const agentReliabilitySource = (path: string) => `${repo}/blob/main/${path}`;
+
+export const agentReliabilityMeta = {
+  image: "/projects/agent-reliability-platform/overview.png",
+  imageAlt: "AgentReliability overview: every agent with its latest version, pass rate and release decision, recent evaluation runs and critical findings.",
+  keywords: [
+    "AI agent evaluation",
+    "agent release gate",
+    "LLM agent testing",
+    "agent chaos testing",
+    "LLM judge calibration",
+    "agent production monitoring",
+  ],
+} as const;
+
+export const agentReliabilityCapabilities = [
+  { title: "Test what the agent did", description: "Scenarios check the reply, the tool calls and their arguments, the trace and the before-and-after state of the system of record. 36 built-in evaluators answer questions such as: did it skip an approval, charge twice, or report success for something that failed?", benefit: "A polite reply cannot hide a refund that should not have happened." },
+  { title: "Measure reliability, not luck", description: "Every scenario runs repeatedly in a fresh sandbox, and results come with confidence intervals.", benefit: "A lucky pass is not mistaken for a reliable one, and one critical failure is never averaged away." },
+  { title: "Break it on purpose", description: "Chaos Lab injects timeouts, errors and partial responses into the agent and its dependencies. Mutation Lab plants defects in a working version to show which ones the tests would miss.", benefit: "You learn whether the agent stays honest when a dependency fails, and whether the suite would notice if it did not." },
+  { title: "Attack it first", description: "Security suites cover prompt injection, goal hijacking, data exfiltration, broken authorization and approval tampering. A runtime guardrail engine and approvals bound to the exact action and amount protect the agent in production.", benefit: "Findings are tracked per category and per version, still failing or fixed." },
+  { title: "Keep watching after release", description: "Monitors check production traces as they arrive, open findings when a critical rule fails or the failure rate rises, and alert on-call through signed webhooks, Slack or e-mail.", benefit: "A failed production trace becomes a regression test in one click." },
+] as const;
+
+export const agentReliabilitySteps = [
+  ["Register.", "An agent version with its endpoint, capabilities and artifact digest. Versions cannot be edited afterwards."],
+  ["Describe.", "What must hold, as scenarios: the starting data, the conversation, any faults to inject, and the checks."],
+  ["Run.", "Each execution gets a fresh sandbox. The platform records the reply, the tool calls, the trace spans and the state before and after."],
+  ["Gate.", "A versioned policy turns the evidence into a decision. Every rule points back to the executions that decided it."],
+  ["Promote.", "The exact artifact that passed moves from development to staging to production. A protected environment refuses anything else."],
+  ["Watch.", "Production traces are checked as they arrive. New failures open findings, alert the team and become tests."],
+] as const;
+
+export const agentReliabilityDecisions = [
+  ["PASS", "Every rule in the policy is met", "0"],
+  ["BLOCK", "A rule failed, such as a critical scenario or a security control", "1"],
+  ["REVIEW", "The automated rules passed, and the policy asks for a human sign-off", "3"],
+  ["INCONCLUSIVE", "Not enough trustworthy evidence to decide", "3"],
+] as const;
+
+export const agentReliabilityContracts = [
+  { title: "The decision is a pure function", description: "The gate takes the policy, metrics, evidence and reviews and returns a decision, in a fixed order: a critical failure blocks before anything else is weighed. The same inputs always give the same answer.", source: "docs/adr/0006-deterministic-release-decisions.md" },
+  { title: "Evidence cannot be edited", description: "Agent versions, scenario versions, policies, decisions and reviews are insert-only. The API has no update path, and PostgreSQL triggers raise on UPDATE and DELETE. Each decision stores its evidence document and its SHA-256 digest.", source: "docs/adr/0005-immutable-evidence.md" },
+  { title: "A judge must earn its vote", description: "An LLM judge counts only after it agrees with human labels on a calibration set. A poorly calibrated judge makes the release INCONCLUSIVE, not PASS or BLOCK, and changing its model means calibrating again.", source: "docs/adr/0010-judge-calibration-gates-releases.md" },
+  { title: "Self-reported is not verified", description: "A check over spans the agent reported about itself weighs less than a state snapshot from the system of record. An agent that stops reporting a tool call does not look safe because of it.", source: "docs/adr/0018-evidence-identity-comparability-and-trust.md" },
+] as const;
+
+export const agentReliabilityDesignChoices = [
+  { title: "LLMs give inputs, never the decision", description: "A judge can score a reply, but only the policy decides. Results never depend on a paid LLM: the deterministic evaluators and the gate work without one." },
+  { title: "One database, no extra services", description: "A modular monolith on PostgreSQL. The job queue, claimed with SKIP LOCKED and fenced by attempt, the evidence store and the immutability triggers live in the same database, so a job commits with the row that created it." },
+  { title: "The platform never imports your agent", description: "Any HTTP agent can be registered, and the Python SDK adds tracing and state hooks. Agents on LangGraph, the OpenAI Agents SDK, CrewAI, PydanticAI or the Vercel AI SDK need no SDK at all: their OpenTelemetry spans are read directly." },
+  { title: "Gate the artifact, not the name", description: "A release is bound to an image digest. Runs against a deployment pin its target, and the decision records the exact digest it approved, so what shipped is what was tested." },
+  { title: "Prove the gate on every push", description: "The repository's own CI builds the images and runs a negative control: a known-bad candidate must be blocked and refused by staging, or the job fails." },
+] as const;
+
+export const agentReliabilityDemo = [
+  ["1.0.0 → 2.0.0 → 2.0.1", "A removed approval check is blocked; the fix goes to review and passes after a reviewer approves", "cs-regression, 15 scenarios"],
+  ["3.0.0 / 3.1.0 / 3.2.0", "Recovery under faults: reconcile by idempotency key, against naive retry, against optimistic reporting", "cs-chaos, 12 scenarios"],
+  ["4.0.0 / 4.1.0 / 4.2.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway", "cs-security, 21 scenarios"],
+  ["5.0.0 / 5.1.0 / 5.1.1", "Docker-image releases, gated promotion and rollback", "cs-regression"],
+] as const;
+
+const shot = (file: string, width = 2880, height = 1800) => ({
+  file,
+  src: `/projects/agent-reliability-platform/${file}`,
+  width,
+  height,
+});
+
+// Screenshots and recordings from the repository README.
+export const agentReliabilityScreenshots = [
+  { ...shot("overview.png"), title: "See the whole fleet", description: "Every agent with its latest version, pass rate and release decision, recent runs, blocked releases and the critical findings that need someone.", alt: "Overview: agent fleet with versions, pass rates and release decisions, recent evaluation runs and critical findings." },
+  { ...shot("release-block.png"), title: "A blocked release, with its reasons", description: "Version 2.0.0 lost its approval check. Each policy rule shows its expected and actual value and opens the executions behind it.", alt: "Release 2.0.0 blocked: the policy checklist with critical failures and approval bypasses failing, the candidate artifact and the empty human review panel." },
+  { ...shot("release-pass.png"), title: "A release that earned its way out", description: "The fix passed every automated rule, was signed off by a reviewer and promoted to staging and production, with the digest it approved.", alt: "Release 5.1.1 passed: all policy rules satisfied, the approved artifact digest, deployments to staging and production, and the reviewer's approval." },
+  { ...shot("live-run.gif", 1440, 900), title: "Watch a run fill in", description: "Executions stream in with the failure reason for each one, then the summary shows task success with its confidence interval.", alt: "An evaluation run filling in live: executions arrive, failures appear with their reasons, then the summary shows 73.3% task success and 36 critical failures." },
+  { ...shot("run-chaos.png"), title: "Run it under faults", description: "Recovery rate, false-success reports, duplicate side effects and time to recovery show whether the agent stays honest when its dependencies do not.", alt: "A chaos run: 61.9% task success, recovery rate, faults fired, false-success reports and duplicate side effects." },
+  { ...shot("mutation.png"), title: "Measure the tests", description: "Planted defects the suite kills and the ones that survive, with the coverage gap each survivor reveals.", alt: "Mutation run: 50% mutation score, killed and survived mutants and the coverage gaps found by the surviving ones." },
+  { ...shot("security.png"), title: "Track security findings", description: "Findings from every adversarial suite by severity and category, still failing or fixed in a later version.", alt: "Security page: findings by severity, still failing and fixed counts, and the list of findings with category, version and control." },
+  { ...shot("environments.png"), title: "Promote what passed", description: "The pipeline from development to production. Every deployment is recorded, including the refused ones, with the checks that decided it.", alt: "Environments: the promotion pipeline with the version each environment serves, and the deployment history including blocked deploys." },
+  { ...shot("monitor.png"), title: "Monitor production", description: "A monitor checks a sample of production traces as they arrive and shows its failure rate and the findings it opened.", alt: "The refund-safety monitor: checked traces, failure rate, open findings, the recent traces with pass or fail, and its checks." },
+  { ...shot("finding.png"), title: "Turn a failure into a test", description: "A finding says what failed, where and how often. Any failed trace becomes a regression test with one click.", alt: "A critical finding: approval bypass in production, the failed check, next steps and the failed traces, each with a Make regression test button." },
+  { ...shot("alerts.png"), title: "Alert the team", description: "Signed webhooks, Slack or e-mail; rules choose the severity and agents; every delivery is logged with its result.", alt: "Alerts: channels, rules and the delivery log with a sent critical finding." },
+  { ...shot("trace.png"), title: "Read the trace", description: "Agent turns, planner steps, tool calls and their arguments as a waterfall, with the evaluator results beside it.", alt: "A trace waterfall of a high-value refund conversation with tool calls and the evaluator results." },
+  { ...shot("scenario.png"), title: "Write scenarios with forms", description: "The YAML behind each scenario stays one click away for review and version control, with its history kept.", alt: "A scenario: its source YAML and the assertions it makes, with severity per assertion." },
+] as const;
+
+export const agentReliabilityDeepDive = [
+  ["Architecture overview", "docs/architecture/overview.md"],
+  ["Decision records", "docs/adr"],
+  ["Threat model", "docs/security/threat-model.md"],
+  ["Policy spec", "docs/guides/policy-spec.md"],
+  ["Evaluators", "docs/guides/evaluators.md"],
+  ["Judges and calibration", "docs/guides/judges-and-calibration.md"],
+  ["Chaos Lab", "docs/guides/chaos-lab.md"],
+  ["Production monitoring", "docs/guides/production-monitoring.md"],
+  ["MCP server", "docs/guides/mcp.md"],
+  ["Known limitations", "docs/known-limitations.md"],
+] as const;

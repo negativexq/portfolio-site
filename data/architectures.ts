@@ -321,6 +321,100 @@ const architectures = {
       "The current runtime contract is semantic_decision_v3.",
     ],
   },
+  "agent-reliability-platform": {
+    projectId: "agent-reliability-platform",
+    description:
+      "A modular monolith: one FastAPI codebase runs as an API process and worker processes over one PostgreSQL database. The console, the agentrel CLI and the MCP server start runs through the API, which commits each run with its job. Workers claim jobs with SKIP LOCKED leases, reset a sandbox, call the agent under test over HTTP, collect its spans and state, and run the evaluators. A pure policy function turns the evidence into a release decision, environments accept only the artifact digest that passed, and production traces flow back through monitors into findings and regression tests.",
+    paths: [
+      {
+        id: "evaluation-run",
+        label: "Evaluation run",
+        summary: "No database transaction is open while the agent is called; results commit in one short transaction fenced by the attempt number.",
+        variant: "primary",
+        layout: { type: "rows", rows: [3, 3] },
+        stages: [
+          {
+            id: "clients",
+            nodes: [{ id: "clients", label: "Console, CLI, MCP", subtitle: "React, agentrel, MCP clients", variant: "client" }],
+            edge: { label: "starts a run" },
+          },
+          {
+            id: "api",
+            nodes: [{ id: "api", label: "API", subtitle: "FastAPI, run + job in one transaction", variant: "service" }],
+            edge: { label: "enqueues" },
+          },
+          {
+            id: "jobs",
+            nodes: [{ id: "jobs", label: "Job queue", subtitle: "PostgreSQL, SKIP LOCKED leases", variant: "queue" }],
+            edge: { label: "claims" },
+          },
+          {
+            id: "worker",
+            nodes: [{ id: "worker", label: "Worker", subtitle: "reset sandbox, invoke, snapshot", variant: "service" }],
+            edge: { label: "calls over HTTP" },
+          },
+          {
+            id: "agent",
+            nodes: [{ id: "agent", label: "Agent under test", subtitle: "its own process, never imported", variant: "boundary" }],
+            edge: { label: "spans, state, results" },
+          },
+          {
+            id: "evidence",
+            nodes: [{ id: "evidence", label: "Evidence store", subtitle: "insert-only, enforced by triggers", variant: "storage" }],
+          },
+        ],
+      },
+      {
+        id: "release-gate",
+        label: "Release gate",
+        summary: "LLM judges may score inputs, but the decision is a deterministic function of policy, metrics, evidence and reviews.",
+        variant: "control",
+        stages: [
+          {
+            id: "policy",
+            nodes: [{ id: "policy", label: "Versioned policy", subtitle: "quality, must-never-happen, security", variant: "control" }],
+            edge: { label: "decides", variant: "control" },
+          },
+          {
+            id: "decision",
+            nodes: [{ id: "decision", label: "Decision", subtitle: "PASS, BLOCK, REVIEW, INCONCLUSIVE", variant: "control" }],
+            edge: { label: "gates promotion", variant: "control" },
+          },
+          {
+            id: "environments",
+            nodes: [{ id: "environments", label: "Environments", subtitle: "only the digest that passed", variant: "service" }],
+          },
+        ],
+      },
+      {
+        id: "production",
+        label: "Production feedback",
+        summary: "Framework agents send OpenTelemetry spans without an SDK; a failed trace becomes a test for the next release.",
+        variant: "observability",
+        stages: [
+          {
+            id: "traces",
+            nodes: [{ id: "traces", label: "Production traces", subtitle: "OTLP or SDK", variant: "observability" }],
+            edge: { label: "checked by", variant: "observability" },
+          },
+          {
+            id: "monitors",
+            nodes: [{ id: "monitors", label: "Monitors", subtitle: "critical rules, failure rate", variant: "observability" }],
+            edge: { label: "open", variant: "observability" },
+          },
+          {
+            id: "findings",
+            nodes: [{ id: "findings", label: "Findings", subtitle: "alerts, regression tests", variant: "observability" }],
+          },
+        ],
+      },
+    ],
+    notes: [
+      "Agent versions, scenario versions, policies, decisions and reviews are insert-only; PostgreSQL triggers raise on UPDATE and DELETE.",
+      "A cancelled, failed or incomplete run is never eligible for a PASS decision.",
+      "A judge counts only after calibration against human labels; otherwise the decision is INCONCLUSIVE.",
+    ],
+  },
   "real-time-commerce-platform": {
     projectId: "real-time-commerce-platform",
     description:

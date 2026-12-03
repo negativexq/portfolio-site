@@ -6,6 +6,7 @@ import type { EngineeringGraphData, GraphAreaId } from "./types";
 // This is a presentation projection. The complete source graph stays available
 // to machine-readable consumers; the explorer carries only the flagship work.
 const projectPositions: Record<string, { x: number; y: number }> = {
+  "agent-reliability-platform": { x: 4.2, y: -7.6 },
   "smart-campaign-composer": { x: 9, y: 0.5 },
   "customer-journey-composer": { x: 5, y: 7 },
   "ml-platform-infrastructure": { x: -6, y: 5 },
@@ -17,6 +18,7 @@ const projectPositions: Record<string, { x: number; y: number }> = {
   "modelops-control-plane": { x: -7.5, y: 0.8 },
 };
 const projectLabels: Record<string, string> = {
+  "agent-reliability-platform": "AgentReliability",
   "smart-campaign-composer": "Smart Campaign",
   "customer-journey-composer": "Customer Journey",
   "ml-platform-infrastructure": "ML Platform",
@@ -28,6 +30,7 @@ const projectLabels: Record<string, string> = {
   "real-time-commerce-platform": "Real-Time Commerce",
 };
 const featuredTechnologies: Record<string, readonly string[]> = {
+  "agent-reliability-platform": ["FastAPI", "PostgreSQL", "OpenTelemetry", "MCP"],
   "smart-campaign-composer": ["Go", "PostgreSQL", "Redis", "OpenTelemetry"],
   "customer-journey-composer": ["Go", "PostgreSQL", "Vue", "OpenTelemetry"],
   "ml-platform-infrastructure": ["Kubernetes", "Go", "Argo Workflows", "MLflow"],

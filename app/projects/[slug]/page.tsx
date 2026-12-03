@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { AgentReliabilityCaseStudy } from "@/components/content/agent-reliability-case-study";
 import { AgenticProjectCaseStudy } from "@/components/content/agentic-project-case-study";
 import { CommerceProjectCaseStudy } from "@/components/content/commerce-project-case-study";
 import { DecisionSqlCaseStudy } from "@/components/content/decision-sql-case-study";
@@ -23,6 +24,7 @@ import { getProjectArchitecture } from "@/data/architectures";
 import { dbtFeatureLineageMeta } from "@/data/dbt-feature-lineage";
 import { decisionSqlMeta } from "@/data/decision-sql";
 import { mlPlatformInfrastructureMeta } from "@/data/ml-platform-infrastructure";
+import { agentReliabilityMeta } from "@/data/agent-reliability-platform";
 import { agenticMeta } from "@/data/agentic-customer-service-platform";
 import { commerceMeta } from "@/data/real-time-commerce-platform";
 import { knowledgeBaseRagMeta } from "@/data/knowledge-base-rag";
@@ -58,6 +60,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const canonical = `/projects/${project.slug}`;
   const image = `${canonical}/opengraph-image`;
   const keywordsByProject: Record<string, readonly string[]> = {
+    "agent-reliability-platform": agentReliabilityMeta.keywords,
     "agentic-customer-service-platform": agenticMeta.keywords,
     "real-time-commerce-platform": commerceMeta.keywords,
     "modelops-control-plane": modelOpsMeta.keywords,
@@ -117,7 +120,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     codeRepository: project.githubUrl,
     programmingLanguage: project.technologies,
     keywords:
-      project.id === "agentic-customer-service-platform"
+      project.id === "agent-reliability-platform"
+        ? [...agentReliabilityMeta.keywords]
+        : project.id === "agentic-customer-service-platform"
         ? [...agenticMeta.keywords]
         : project.id === "real-time-commerce-platform"
           ? [...commerceMeta.keywords]
@@ -166,6 +171,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     "@context": "https://schema.org",
     "@graph": [softwareSourceCodeJsonLd, faqJsonLd, breadcrumbJsonLd],
   };
+
+  if (project.id === "agent-reliability-platform") {
+    return <><JsonLd data={projectJsonLd} /><AgentReliabilityCaseStudy project={project} /></>;
+  }
 
   if (project.id === "customer-journey-composer") {
     return <><JsonLd data={projectJsonLd} /><CustomerJourneyCaseStudy project={project} /></>;
