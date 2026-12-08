@@ -10,6 +10,8 @@ import {
   agentReliabilityDeepDive,
   agentReliabilityDemo,
   agentReliabilityDesignChoices,
+  agentReliabilityGatewaySteps,
+  agentReliabilityPerformance,
   agentReliabilityScreenshots,
   agentReliabilitySource,
   agentReliabilitySteps,
@@ -29,14 +31,15 @@ const sections = [
   ["decisions", "Four decisions"],
   ["architecture", "Architecture"],
   ["contracts", "What makes it trustworthy"],
+  ["gateway", "Signed tool receipts"],
   ["design", "Design decisions"],
   ["demo", "The demo agent"],
+  ["performance", "Performance"],
   ["showcase", "Product proof"],
   ["integrate", "Integrate an agent"],
   ["evidence", "Evidence"],
   ["stack", "Stack"],
   ["in-short", "In short"],
-  ["related", "Related"],
   ["deep-dive", "Deep dive"],
 ] as const;
 
@@ -64,7 +67,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <h2>A good demo is not evidence.</h2>
             <p>An agent that refunds money, cancels orders or edits records can look fine in a demo and still skip an approval, charge twice, or report success for something that failed. A new prompt or model version can bring any of those back without anyone noticing.</p>
             <p>AgentReliability tests every agent version against real scenarios, faults and attacks, records exactly what the agent did, and lets a versioned policy decide whether it ships. The same evidence and policy always give the same answer.</p>
-            <p>After release it keeps watching production, and every new failure becomes a test that runs before the next release.</p>
+            <p>After release it keeps watching production and drafts a regression test from every new failure, so the same failure is tested before the next release.</p>
           </section>
 
           <section id="capabilities" className="detail-section" data-reveal>
@@ -129,6 +132,16 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             </div>
           </section>
 
+          <section id="gateway" className="detail-section" data-reveal>
+            <h2>Don&apos;t take the agent&apos;s word for it.</h2>
+            <p>A trace is what the agent says it did. When its tool calls go through <code>agentrel-gateway</code>, a service the agent does not control signs a receipt for every call, and the platform checks the receipts against the trace.</p>
+            <ol className="campaign-workflow">
+              {agentReliabilityGatewaySteps.map(([label, detail]) => <li key={label}><strong>{label}</strong> {detail}</li>)}
+            </ol>
+            <p className="detail-muted">Tool checks that match a receipt count as authenticated, and as verified where the tool signed its own result. Chain conflicts, gaps and missing checkpoints open findings and alerts.</p>
+            <a className="text-link" href={agentReliabilitySource("docs/guides/tool-receipts.md")} target="_blank" rel="noreferrer">Read about tool receipts <ArrowUpRight aria-hidden="true" size={15} /></a>
+          </section>
+
           <section id="design" className="detail-section" data-reveal>
             <h2>Keep the model out of the decision.</h2>
             <div className="campaign-decisions">
@@ -149,6 +162,21 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
               </table>
             </div>
             <p className="detail-muted">Two more demos come with the repository: an order assistant integrated through the SDK, and an airline booking desk on a local model, with scenarios drawn from τ-bench, AgentDojo, the OWASP agentic top 10 and the MAST failure taxonomy.</p>
+          </section>
+
+          <section id="performance" className="detail-section" data-reveal>
+            <h2>What the platform itself costs.</h2>
+            <p>Measured end to end on one machine, an Apple M2 with PostgreSQL in Docker, against the deterministic demo agent, which answers in milliseconds. The numbers show the platform&apos;s own cost, not a model&apos;s.</p>
+            <div className="campaign-performance" role="region" aria-label="Pipeline performance on one machine" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Measured</th><th scope="col">Result</th><th scope="col">Conditions</th></tr></thead>
+                <tbody>
+                  {agentReliabilityPerformance.map(([what, result, detail]) => <tr key={what}><th scope="row">{what}</th><td>{result}</td><td>{detail}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p className="detail-muted">Each number comes from a single run, so treat it as an order of magnitude, not a benchmark.</p>
+            <a className="text-link" href={agentReliabilitySource("docs/guides/performance.md")} target="_blank" rel="noreferrer">Read the performance guide <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="showcase" className="detail-section" data-reveal>
@@ -178,7 +206,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
 
           <section id="evidence" className="detail-section" data-reveal>
             <h2>The gate is tested too.</h2>
-            <p>Unit, integration and end-to-end tests run against real PostgreSQL. The reliability-gate job then builds the platform and demo images and proves the gate end to end.</p>
+            <p>Unit, integration and end-to-end tests run against real PostgreSQL, and the console is tested in Chromium against the real API. The reliability-gate job then builds the platform and demo images and proves the gate end to end.</p>
             <div className="proof-grid">{project.proofPoints.map((proof) => <ProjectProof key={proof.label} proof={proof} />)}</div>
             <p className="detail-muted">The demo&apos;s calibration labels are synthetic and were written for illustration. The small local demo judge reached only 58% agreement with them, so a release that relies on it stays INCONCLUSIVE, which is the intended behaviour.</p>
           </section>

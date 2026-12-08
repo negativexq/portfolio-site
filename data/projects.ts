@@ -31,9 +31,9 @@ const projectRecords = [
       qualifier: "Deterministic checks that answer whether the agent skipped an approval, charged twice or reported success for something that failed. Results never depend on a paid LLM.",
     },
     summary:
-      "Release control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and turns every new failure into a test.",
+      "Release control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and drafts a regression test from every new failure.",
     directAnswer:
-      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression tests. It includes a CLI for CI/CD and an MCP server.",
+      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace. It includes a CLI for CI/CD and an MCP server.",
     whyItExists:
       "An agent that refunds money, cancels orders or edits records should ship on evidence, not on a good-looking demo. A new prompt or model can quietly bring back a skipped approval or a double charge, an LLM judge can be confidently wrong, and a pass on one lucky run proves little. The platform makes each of those visible, keeps the model out of the decision, and binds the release to the exact artifact that passed.",
     heroMetrics: [
@@ -44,10 +44,10 @@ const projectRecords = [
     highlights: [
       { title: "Tests what the agent did", description: "Scenarios check the reply, tool calls and arguments, the trace and the system-of-record diff, repeated in fresh sandboxes with confidence intervals." },
       { title: "Chaos and mutation testing", description: "Chaos Lab injects timeouts, errors and partial responses; Mutation Lab plants defects to measure which ones the suite would miss." },
-      { title: "Security suites and guardrails", description: "Prompt injection, goal hijacking, exfiltration, broken authorization and approval tampering, plus a runtime guardrail engine and amount-bound approvals." },
+      { title: "Signed tool receipts", description: "agentrel-gateway decides each tool call, calls the tool in its own name and signs a hash-chained receipt; the platform matches every receipt to the agent's trace." },
       { title: "A deterministic, explainable gate", description: "A versioned policy decides, every rule links to the executions behind it, and evidence is immutable, enforced by PostgreSQL triggers." },
       { title: "Ships only what passed", description: "Releases are bound to an image digest and promoted through protected environments, with one-click rollback." },
-      { title: "Watches production", description: "Monitors open findings, alert through webhooks, Slack or e-mail, and turn a failed trace into a regression test." },
+      { title: "Watches production", description: "Monitors open findings, alert through webhooks, Slack or e-mail, and turn a failed trace into a regression test draft, with personal data masked before anything is stored." },
     ],
     technologies: [
       "Python",
@@ -63,6 +63,7 @@ const projectRecords = [
       "MCP",
       "Docker",
       "Ollama",
+      "Playwright",
     ],
     concepts: [
       "Agent Evaluation",
@@ -72,6 +73,8 @@ const projectRecords = [
       "Mutation Testing",
       "Agent Security Testing",
       "Runtime Guardrails",
+      "Signed Tool Receipts",
+      "PII Masking",
       "Immutable Evidence",
       "Production Monitoring",
       "Progressive Delivery",

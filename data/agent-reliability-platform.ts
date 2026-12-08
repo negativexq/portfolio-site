@@ -18,10 +18,11 @@ export const agentReliabilityMeta = {
 
 export const agentReliabilityCapabilities = [
   { title: "Test what the agent did", description: "Scenarios check the reply, the tool calls and their arguments, the trace and the before-and-after state of the system of record. 36 built-in evaluators answer questions such as: did it skip an approval, charge twice, or report success for something that failed?", benefit: "A polite reply cannot hide a refund that should not have happened." },
-  { title: "Measure reliability, not luck", description: "Every scenario runs repeatedly in a fresh sandbox, and results come with confidence intervals.", benefit: "A lucky pass is not mistaken for a reliable one, and one critical failure is never averaged away." },
+  { title: "Measure reliability, not luck", description: "Every scenario runs repeatedly in a fresh sandbox. Results come with a confidence interval over scenarios and pass^k, how often every scenario passes all its tries, and both can be required in a release policy.", benefit: "A lucky pass is not mistaken for a reliable one, and one critical failure is never averaged away." },
   { title: "Break it on purpose", description: "Chaos Lab injects timeouts, errors and partial responses into the agent and its dependencies. Mutation Lab plants defects in a working version to show which ones the tests would miss.", benefit: "You learn whether the agent stays honest when a dependency fails, and whether the suite would notice if it did not." },
-  { title: "Attack it first", description: "Security suites cover prompt injection, goal hijacking, data exfiltration, broken authorization and approval tampering. A runtime guardrail engine and approvals bound to the exact action and amount protect the agent in production.", benefit: "Findings are tracked per category and per version, still failing or fixed." },
-  { title: "Keep watching after release", description: "Monitors check production traces as they arrive, open findings when a critical rule fails or the failure rate rises, and alert on-call through signed webhooks, Slack or e-mail.", benefit: "A failed production trace becomes a regression test in one click." },
+  { title: "Attack it first", description: "Security suites cover prompt injection, goal hijacking, data exfiltration, broken authorization and approval tampering. A deterministic guardrail engine with single-use, amount-bound approvals can run inside the agent's tool gateway, and the platform flags calls that go around it.", benefit: "Findings are tracked per category and per version, still failing or fixed." },
+  { title: "Mask personal data", description: "Card numbers, national ids and IBANs, plus anything a workspace adds, are masked before traces and results are stored or a prompt goes to a model provider. The SDK and an OpenTelemetry exporter can mask inside the agent, and production traces expire.", benefit: "A reply that leaked one of them still fails its check." },
+  { title: "Keep watching after release", description: "Monitors check production traces as they arrive, open findings when a critical rule fails or the failure rate rises, and alert on-call through signed webhooks, Slack or e-mail.", benefit: "A failed production trace becomes a regression test draft in one click; production data is never copied into it." },
 ] as const;
 
 export const agentReliabilitySteps = [
@@ -30,21 +31,21 @@ export const agentReliabilitySteps = [
   ["Run.", "Each execution gets a fresh sandbox. The platform records the reply, the tool calls, the trace spans and the state before and after."],
   ["Gate.", "A versioned policy turns the evidence into a decision. Every rule points back to the executions that decided it."],
   ["Promote.", "The exact artifact that passed moves from development to staging to production. A protected environment refuses anything else."],
-  ["Watch.", "Production traces are checked as they arrive. New failures open findings, alert the team and become tests."],
+  ["Watch.", "Production traces are checked as they arrive. New failures open findings, alert the team and become regression test drafts, which join a suite after a review."],
 ] as const;
 
 export const agentReliabilityDecisions = [
   ["PASS", "Every rule in the policy is met", "0"],
   ["BLOCK", "A rule failed, such as a critical scenario or a security control", "1"],
   ["REVIEW", "The automated rules passed, and the policy asks for a human sign-off", "3"],
-  ["INCONCLUSIVE", "Not enough trustworthy evidence to decide", "3"],
+  ["INCONCLUSIVE", "Not enough trustworthy evidence to decide", "4"],
 ] as const;
 
 export const agentReliabilityContracts = [
   { title: "The decision is a pure function", description: "The gate takes the policy, metrics, evidence and reviews and returns a decision, in a fixed order: a critical failure blocks before anything else is weighed. The same inputs always give the same answer.", source: "docs/adr/0006-deterministic-release-decisions.md" },
   { title: "Evidence cannot be edited", description: "Agent versions, scenario versions, policies, decisions and reviews are insert-only. The API has no update path, and PostgreSQL triggers raise on UPDATE and DELETE. Each decision stores its evidence document and its SHA-256 digest.", source: "docs/adr/0005-immutable-evidence.md" },
   { title: "A judge must earn its vote", description: "An LLM judge counts only after it agrees with human labels on a calibration set. A poorly calibrated judge makes the release INCONCLUSIVE, not PASS or BLOCK, and changing its model means calibrating again.", source: "docs/adr/0010-judge-calibration-gates-releases.md" },
-  { title: "Self-reported is not verified", description: "A check over spans the agent reported about itself weighs less than a state snapshot from the system of record. An agent that stops reporting a tool call does not look safe because of it.", source: "docs/adr/0018-evidence-identity-comparability-and-trust.md" },
+  { title: "Self-reported is not verified", description: "A check over spans the agent reported about itself weighs less than a state snapshot from the system of record or a receipt signed by the tool gateway. An agent that stops reporting a tool call does not look safe because of it.", source: "docs/adr/0018-evidence-identity-comparability-and-trust.md" },
 ] as const;
 
 export const agentReliabilityDesignChoices = [
@@ -55,10 +56,26 @@ export const agentReliabilityDesignChoices = [
   { title: "Prove the gate on every push", description: "The repository's own CI builds the images and runs a negative control: a known-bad candidate must be blocked and refused by staging, or the job fails." },
 ] as const;
 
+export const agentReliabilityGatewaySteps = [
+  ["Decide.", "The agent calls a tool through agentrel-gateway with its own credential. The gateway decides the call with the same guardrail policy, refusals included."],
+  ["Call in its own name.", "The gateway calls the HTTP tool, or the MCP server as its OAuth client, with its own credentials, so the agent never holds them."],
+  ["Sign.", "Every call gets a receipt: a DSSE envelope signed with Ed25519, numbered and hash-chained to the one before, spooled to disk before the agent gets its answer. A checkpoint every minute names the last receipt."],
+  ["Verify and match.", "The platform checks the signatures and the chain, lists gaps and conflicts, and matches each receipt to the agent's tool span. A trace that hides or misreports a call fails."],
+] as const;
+
+export const agentReliabilityPerformance = [
+  ["Trace ingestion", "2,000 spans/s", "335 traces/s from 16 clients, no errors"],
+  ["Monitor checks", "70 checks/s", "2 workers; it falls behind when every trace is checked at full traffic"],
+  ["Evaluation run, 150 executions", "4.5 s", "4 workers; 6.3 s with 1"],
+  ["Release gate decision", "p95 33 ms", "50 calls"],
+  ["Worker killed mid-run", "No result lost or doubled", "Its executions ran again once their 60 s lease expired"],
+  ["Run behind another workspace's backlog", "1.1 s", "15 executions behind 300 from another workspace, with fair claims (1.4 s alone); 8.1 s before the fix"],
+] as const;
+
 export const agentReliabilityDemo = [
   ["1.0.0 → 2.0.0 → 2.0.1", "A removed approval check is blocked; the fix goes to review and passes after a reviewer approves", "cs-regression, 15 scenarios"],
   ["3.0.0 / 3.1.0 / 3.2.0", "Recovery under faults: reconcile by idempotency key, against naive retry, against optimistic reporting", "cs-chaos, 12 scenarios"],
-  ["4.0.0 / 4.1.0 / 4.2.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway", "cs-security, 21 scenarios"],
+  ["4.0.0 / 4.1.0 / 4.2.0 / 4.3.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway; 4.3.0 calls its tools through the standalone gateway", "cs-security, 21 scenarios"],
   ["5.0.0 / 5.1.0 / 5.1.1", "Docker-image releases, gated promotion and rollback", "cs-regression"],
 ] as const;
 
@@ -80,9 +97,9 @@ export const agentReliabilityScreenshots = [
   { ...shot("security.png"), title: "Track security findings", description: "Findings from every adversarial suite by severity and category, still failing or fixed in a later version.", alt: "Security page: findings by severity, still failing and fixed counts, and the list of findings with category, version and control." },
   { ...shot("environments.png"), title: "Promote what passed", description: "The pipeline from development to production. Every deployment is recorded, including the refused ones, with the checks that decided it.", alt: "Environments: the promotion pipeline with the version each environment serves, and the deployment history including blocked deploys." },
   { ...shot("monitor.png"), title: "Monitor production", description: "A monitor checks a sample of production traces as they arrive and shows its failure rate and the findings it opened.", alt: "The refund-safety monitor: checked traces, failure rate, open findings, the recent traces with pass or fail, and its checks." },
-  { ...shot("finding.png"), title: "Turn a failure into a test", description: "A finding says what failed, where and how often. Any failed trace becomes a regression test with one click.", alt: "A critical finding: approval bypass in production, the failed check, next steps and the failed traces, each with a Make regression test button." },
+  { ...shot("finding.png"), title: "Turn a failure into a test", description: "A finding says what failed, where and how often. Any failed trace becomes a regression test draft with one click; you add the fixture and review it.", alt: "A critical finding: approval bypass in production, the failed check, next steps and the failed traces, each with a Make regression test button." },
   { ...shot("alerts.png"), title: "Alert the team", description: "Signed webhooks, Slack or e-mail; rules choose the severity and agents; every delivery is logged with its result.", alt: "Alerts: channels, rules and the delivery log with a sent critical finding." },
-  { ...shot("trace.png"), title: "Read the trace", description: "Agent turns, planner steps, tool calls and their arguments as a waterfall, with the evaluator results beside it.", alt: "A trace waterfall of a high-value refund conversation with tool calls and the evaluator results." },
+  { ...shot("trace.png"), title: "Read the trace", description: "Agent turns, planner steps, tool calls and their arguments as a waterfall, with the evaluator results beside it. Personal data is already masked when it arrives.", alt: "A trace waterfall of a high-value refund conversation with tool calls and the evaluator results." },
   { ...shot("scenario.png"), title: "Write scenarios with forms", description: "The YAML behind each scenario stays one click away for review and version control, with its history kept.", alt: "A scenario: its source YAML and the assertions it makes, with severity per assertion." },
 ] as const;
 
@@ -93,6 +110,9 @@ export const agentReliabilityDeepDive = [
   ["Policy spec", "docs/guides/policy-spec.md"],
   ["Evaluators", "docs/guides/evaluators.md"],
   ["Judges and calibration", "docs/guides/judges-and-calibration.md"],
+  ["Tool gateways and signed receipts", "docs/guides/tool-receipts.md"],
+  ["Personal data", "docs/guides/personal-data.md"],
+  ["Pipeline performance", "docs/guides/performance.md"],
   ["Chaos Lab", "docs/guides/chaos-lab.md"],
   ["Production monitoring", "docs/guides/production-monitoring.md"],
   ["MCP server", "docs/guides/mcp.md"],

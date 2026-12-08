@@ -387,6 +387,28 @@ const architectures = {
         ],
       },
       {
+        id: "tool-gateway",
+        label: "Signed tool receipts",
+        summary: "When tool calls go through the gateway, a component the agent does not control records them, and the platform checks its receipts against the agent's trace.",
+        variant: "async",
+        stages: [
+          {
+            id: "gateway-agent",
+            nodes: [{ id: "gateway-agent", label: "Agent", subtitle: "its own credential", variant: "boundary" }],
+            edge: { label: "calls a tool", variant: "async" },
+          },
+          {
+            id: "gateway",
+            nodes: [{ id: "gateway", label: "agentrel-gateway", subtitle: "decides, calls in its own name", variant: "control", items: ["HTTP tools", "MCP servers over OAuth"] }],
+            edge: { label: "signed, hash-chained receipts", variant: "async" },
+          },
+          {
+            id: "receipts",
+            nodes: [{ id: "receipts", label: "Receipt verification", subtitle: "chain, gaps, match to trace", variant: "storage" }],
+          },
+        ],
+      },
+      {
         id: "production",
         label: "Production feedback",
         summary: "Framework agents send OpenTelemetry spans without an SDK; a failed trace becomes a test for the next release.",
@@ -404,7 +426,7 @@ const architectures = {
           },
           {
             id: "findings",
-            nodes: [{ id: "findings", label: "Findings", subtitle: "alerts, regression tests", variant: "observability" }],
+            nodes: [{ id: "findings", label: "Findings", subtitle: "alerts, regression test drafts", variant: "observability" }],
           },
         ],
       },
@@ -413,6 +435,7 @@ const architectures = {
       "Agent versions, scenario versions, policies, decisions and reviews are insert-only; PostgreSQL triggers raise on UPDATE and DELETE.",
       "A cancelled, failed or incomplete run is never eligible for a PASS decision.",
       "A judge counts only after calibration against human labels; otherwise the decision is INCONCLUSIVE.",
+      "Personal data is masked before traces and results are stored and before a prompt goes to a model provider.",
     ],
   },
   "real-time-commerce-platform": {

@@ -2203,6 +2203,10 @@ a {
   line-height: 1.6;
 }
 
+.detail-section > .campaign-workflow + .detail-muted {
+  margin-top: 1.6rem;
+}
+
 .detail-section > .detail-muted + p {
   margin-top: 1.8rem;
 }
