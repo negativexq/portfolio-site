@@ -15,7 +15,8 @@
     "test": "node --test lib/markdown/serializers.test.ts lib/http/accept.test.ts lib/seo/person.test.ts lib/seo/collection.test.ts lib/writing/*.test.ts benchmarks/ai-discoverability/*.test.ts benchmarks/ai-discoverability/identity/*.test.ts lib/graph/curated-graph.test.mjs",
     "benchmark:ai": "node benchmarks/ai-discoverability/runner.ts",
     "benchmark:identity": "node benchmarks/ai-discoverability/identity/runner.ts",
-    "test:graph": "node --test lib/graph/curated-graph.test.mjs"
+    "test:graph": "node --test lib/graph/curated-graph.test.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

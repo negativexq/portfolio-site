@@ -21,6 +21,7 @@ relatedWriting:
   - production-agent-guardrails
   - a-confirmation-is-not-a-boolean
   - kafka-at-least-once-idempotency
+  - transactional-outbox-kafka
 draft: false
 seoTitle: "Unknown Write Outcomes in AI Agents"
 ---

@@ -139,7 +139,7 @@ const projectRecords = [
     },
     order: 3,
     title: "Agentic Customer Service Platform",
-    seoTitle: "Agentic Customer Service Platform: Safe LLM Agent Execution",
+    seoTitle: "Agentic Customer Service Platform: Safe Agentic Support",
     metaDescription: "LLM support agent: the model proposes refunds and cancellations; deterministic policy, confirmation and idempotency decide what actually executes.",
     category: "AI Reliability / Execution Infrastructure",
     status: "current",

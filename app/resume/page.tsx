@@ -13,8 +13,9 @@ import { projects } from "@/data/projects";
 const RESUME_DESCRIPTION =
   "Resume of Ömer Faruk Koç, AI Platform & MLOps Engineer: ML platforms, agent systems and RAG with Go and Python backends, with measured results.";
 
-// Same projects, same order as "Selected Engineering Projects" in the PDF.
+// Agent Reliability leads; the rest follow "Selected Engineering Projects" in the PDF.
 const SELECTED_PROJECT_IDS = [
+  "agent-reliability-platform",
   "ml-platform-infrastructure",
   "agentic-customer-service-platform",
   "smart-campaign-composer",
@@ -30,7 +31,7 @@ const SELECTED_PROJECT_IDS = [
 const FEATURED_IMPACT_IDS = ["ml-platform", "call-center-intelligence", "ai-infrastructure", "data-platform"] as const;
 
 export const metadata: Metadata = {
-  title: "Resume",
+  title: "Resume: AI Platform & MLOps Engineer",
   description: RESUME_DESCRIPTION,
   alternates: { canonical: "/resume" },
 };

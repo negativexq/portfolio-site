@@ -16,8 +16,9 @@ relatedLearning:
 relatedWriting:
   - agent-prompt-injection-guardrails
   - rag-citation-integrity
+  - memory-is-context-not-authority
 draft: false
-seoTitle: "Designing Guardrails for Production AI Agents"
+seoTitle: "Deterministic Guardrails for Production AI Agents"
 ---
 An agent guardrail should decide what reaches a real system when the model is wrong. Prompt instructions can improve model behavior, but they cannot enforce customer ownership, make a confirmation survive a restart, prevent duplicate writes, or determine whether an order is still cancellable.
 

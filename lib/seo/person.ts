@@ -9,6 +9,7 @@ export type PersonEntity = {
   "@type": "Person";
   "@id": string;
   name: string;
+  alternateName?: string;
   url: string;
   jobTitle: string;
   description: string;
@@ -43,11 +44,15 @@ export function buildPersonEntity(profile: Profile, engineeringAreas: readonly E
   // knowsAbout reuses their titles rather than introducing a second,
   // differently-shaped skills list.
   const knowsAbout = engineeringAreas.map((area) => area.title);
+  // The same name without Turkish diacritics ("Omer Faruk Koc"), which is how
+  // most people type it into a search box. Derived, not invented.
+  const asciiName = profile.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
 
   return {
     "@type": "Person",
     "@id": personId(profile),
     name: profile.name,
+    ...(asciiName !== profile.name ? { alternateName: asciiName } : {}),
     url: profile.links.website,
     jobTitle: profile.title,
     description: profile.summary,

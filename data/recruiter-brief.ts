@@ -26,12 +26,12 @@ export const recruiterBrief = {
     {
       title: "Measure it",
       text: "Fixed evaluation sets, benchmarks and load tests, with each result tied to a dated run that can be repeated.",
-      evidence: ["knowledge-base-rag", "decision-sql", "cause-tune"],
+      evidence: ["agent-reliability-platform", "knowledge-base-rag", "decision-sql", "cause-tune"],
     },
     {
       title: "Make it reliable",
       text: "Idempotency, leases and fencing, transactional outbox, retries and circuit breakers, and deterministic limits on what a model can trigger.",
-      evidence: ["agentic-customer-service-platform", "smart-campaign-composer", "agentic-sre"],
+      evidence: ["agent-reliability-platform", "agentic-customer-service-platform", "smart-campaign-composer", "agentic-sre"],
     },
   ],
   projects: [

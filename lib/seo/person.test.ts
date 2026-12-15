@@ -74,3 +74,11 @@ test("no malformed output for any field", () => {
     assert.ok(!serialized.includes(forbidden), `output must not contain literal ${forbidden}`);
   }
 });
+
+test("alternateName is the profile name without diacritics", () => {
+  const person = buildPersonEntity(profile, engineeringAreas);
+  if (person.alternateName !== undefined) {
+    assert.match(person.alternateName, /^[\x00-\x7F]+$/);
+    assert.notEqual(person.alternateName, person.name);
+  }
+});
