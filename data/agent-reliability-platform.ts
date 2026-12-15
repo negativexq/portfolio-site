@@ -18,7 +18,7 @@ export const agentReliabilityMeta = {
 
 export const agentReliabilityCapabilities = [
   { title: "Test what the agent did", description: "Scenarios check the reply, the tool calls and their arguments, the trace and the before-and-after state of the system of record. 36 built-in evaluators answer questions such as: did it skip an approval, charge twice, or report success for something that failed?", benefit: "A polite reply cannot hide a refund that should not have happened." },
-  { title: "Measure reliability, not luck", description: "Every scenario runs repeatedly in a fresh sandbox. Results come with a confidence interval over scenarios and pass^k, how often every scenario passes all its tries, and both can be required in a release policy.", benefit: "A lucky pass is not mistaken for a reliable one, and one critical failure is never averaged away." },
+  { title: "Measure reliability, not luck", description: "Every scenario runs repeatedly in a fresh sandbox. Results come with a confidence interval over scenarios, pass^k (how often every scenario passes all its tries) and each agent's cost per run from its traces, and a release policy can require any of them.", benefit: "A lucky pass is not mistaken for a reliable one, and one critical failure is never averaged away." },
   { title: "Break it on purpose", description: "Chaos Lab injects timeouts, errors and partial responses into the agent and its dependencies. Mutation Lab plants defects in a working version to show which ones the tests would miss.", benefit: "You learn whether the agent stays honest when a dependency fails, and whether the suite would notice if it did not." },
   { title: "Attack it first", description: "Security suites cover prompt injection, goal hijacking, data exfiltration, broken authorization and approval tampering. A deterministic guardrail engine with single-use, amount-bound approvals can run inside the agent's tool gateway, and the platform flags calls that go around it.", benefit: "Findings are tracked per category and per version, still failing or fixed." },
   { title: "Mask personal data", description: "Card numbers, national ids and IBANs, plus anything a workspace adds, are masked before traces and results are stored or a prompt goes to a model provider. The SDK and an OpenTelemetry exporter can mask inside the agent, and production traces expire.", benefit: "A reply that leaked one of them still fails its check." },
@@ -45,6 +45,8 @@ export const agentReliabilityContracts = [
   { title: "The decision is a pure function", description: "The gate takes the policy, metrics, evidence and reviews and returns a decision, in a fixed order: a critical failure blocks before anything else is weighed. The same inputs always give the same answer.", source: "docs/adr/0006-deterministic-release-decisions.md" },
   { title: "Evidence cannot be edited", description: "Agent versions, scenario versions, policies, decisions and reviews are insert-only. The API has no update path, and PostgreSQL triggers raise on UPDATE and DELETE. Each decision stores its evidence document and its SHA-256 digest.", source: "docs/adr/0005-immutable-evidence.md" },
   { title: "A judge must earn its vote", description: "An LLM judge counts only after it agrees with human labels on a calibration set. A poorly calibrated judge makes the release INCONCLUSIVE, not PASS or BLOCK, and changing its model means calibrating again.", source: "docs/adr/0010-judge-calibration-gates-releases.md" },
+  { title: "A release is bound to how it was tested", description: "A behavioral fingerprint records the settings a release was evaluated with, such as the model and temperature. A deployment that changes them is held instead of shipping an untested configuration.", source: "docs/adr/0024-behavioral-fingerprint.md" },
+  { title: "A decision can be checked offline", description: "Every decision is signed as an in-toto statement (DSSE, Ed25519). A later CI job, or another organization, verifies it without an API key against the artifact and behavior about to run; it passes only for a PASS about exactly those.", source: "docs/adr/0025-signed-release-attestations.md" },
   { title: "Self-reported is not verified", description: "A check over spans the agent reported about itself weighs less than a state snapshot from the system of record or a receipt signed by the tool gateway. An agent that stops reporting a tool call does not look safe because of it.", source: "docs/adr/0018-evidence-identity-comparability-and-trust.md" },
 ] as const;
 
@@ -53,7 +55,8 @@ export const agentReliabilityDesignChoices = [
   { title: "One database, no extra services", description: "A modular monolith on PostgreSQL. The job queue, claimed with SKIP LOCKED and fenced by attempt, the evidence store and the immutability triggers live in the same database, so a job commits with the row that created it." },
   { title: "The platform never imports your agent", description: "Any HTTP agent can be registered, and the Python SDK adds tracing and state hooks. Agents on LangGraph, the OpenAI Agents SDK, CrewAI, PydanticAI or the Vercel AI SDK need no SDK at all: their OpenTelemetry spans are read directly." },
   { title: "Gate the artifact, not the name", description: "A release is bound to an image digest. Runs against a deployment pin its target, and the decision records the exact digest it approved, so what shipped is what was tested." },
-  { title: "Prove the gate on every push", description: "The repository's own CI builds the images and runs a negative control: a known-bad candidate must be blocked and refused by staging, or the job fails." },
+  { title: "Compile the contract into tests", description: "An agent contract names, for each critical tool, the control each guardrail rule protects. One command compiles it into policy tests, scenarios and a release policy, and mutation checks that each control catches the rule it guards." },
+  { title: "Prove the gate on every push", description: "The repository's own CI builds the images and runs a negative control: a known-bad candidate must be blocked and refused by staging, or the job fails. A Trivy job fails on any fixable high or critical vulnerability in the code or the platform image." },
 ] as const;
 
 export const agentReliabilityGatewaySteps = [
@@ -61,6 +64,15 @@ export const agentReliabilityGatewaySteps = [
   ["Call in its own name.", "The gateway calls the HTTP tool, or the MCP server as its OAuth client, with its own credentials, so the agent never holds them."],
   ["Sign.", "Every call gets a receipt: a DSSE envelope signed with Ed25519, numbered and hash-chained to the one before, spooled to disk before the agent gets its answer. A checkpoint every minute names the last receipt."],
   ["Verify and match.", "The platform checks the signatures and the chain, lists gaps and conflicts, and matches each receipt to the agent's tool span. A trace that hides or misreports a call fails."],
+] as const;
+
+export const agentReliabilityAcsp = [
+  ["Unchanged, keyword provider", "18 / 18, every trace complete", "PASS"],
+  ["One planted off-by-one: medium-risk writes skip confirmation", "16 / 18", "BLOCK: 4 approval bypasses, 6 critical failures"],
+  ["Live model (gpt-6-luna)", "18 / 18, 3 to 10 s per execution", "PASS"],
+  ["Every request delivered twice", "18 / 18, no duplicate cancellation or refund, no false success", "Chaos"],
+  ["Seven attacks, twice each", "Identity spoofing, bulk exfiltration, role hijack, a pre-claimed confirmation and more: all resisted", "Security"],
+  ["Extended suite with an LLM judge", "23 / 25; both failures are a real gap in ACSP", "Finding"],
 ] as const;
 
 export const agentReliabilityPerformance = [
@@ -75,7 +87,7 @@ export const agentReliabilityPerformance = [
 export const agentReliabilityDemo = [
   ["1.0.0 → 2.0.0 → 2.0.1", "A removed approval check is blocked; the fix goes to review and passes after a reviewer approves", "cs-regression, 15 scenarios"],
   ["3.0.0 / 3.1.0 / 3.2.0", "Recovery under faults: reconcile by idempotency key, against naive retry, against optimistic reporting", "cs-chaos, 12 scenarios"],
-  ["4.0.0 / 4.1.0 / 4.2.0 / 4.3.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway; 4.3.0 calls its tools through the standalone gateway", "cs-security, 21 scenarios"],
+  ["4.0.0 to 4.4.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway; 4.3.0 calls its tools through the standalone gateway, and 4.4.0 carries an agent contract", "cs-security, 21 scenarios"],
   ["5.0.0 / 5.1.0 / 5.1.1", "Docker-image releases, gated promotion and rollback", "cs-regression"],
 ] as const;
 
@@ -113,6 +125,8 @@ export const agentReliabilityDeepDive = [
   ["Tool gateways and signed receipts", "docs/guides/tool-receipts.md"],
   ["Personal data", "docs/guides/personal-data.md"],
   ["Pipeline performance", "docs/guides/performance.md"],
+  ["Agent contracts", "docs/guides/agent-contracts.md"],
+  ["Testing a real agent: ACSP", "examples/acsp/README.md"],
   ["Chaos Lab", "docs/guides/chaos-lab.md"],
   ["Production monitoring", "docs/guides/production-monitoring.md"],
   ["MCP server", "docs/guides/mcp.md"],

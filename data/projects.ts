@@ -33,7 +33,7 @@ const projectRecords = [
     summary:
       "Release control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and drafts a regression test from every new failure.",
     directAnswer:
-      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace. It includes a CLI for CI/CD and an MCP server.",
+      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace, and every decision is signed so it can be verified offline. It includes a CLI for CI/CD and an MCP server.",
     whyItExists:
       "An agent that refunds money, cancels orders or edits records should ship on evidence, not on a good-looking demo. A new prompt or model can quietly bring back a skipped approval or a double charge, an LLM judge can be confidently wrong, and a pass on one lucky run proves little. The platform makes each of those visible, keeps the model out of the decision, and binds the release to the exact artifact that passed.",
     heroMetrics: [
@@ -74,12 +74,19 @@ const projectRecords = [
       "Agent Security Testing",
       "Runtime Guardrails",
       "Signed Tool Receipts",
+      "Signed Release Attestations",
       "PII Masking",
       "Immutable Evidence",
       "Production Monitoring",
       "Progressive Delivery",
     ],
     proofPoints: [
+      {
+        label: "A real agent, unchanged",
+        value: "Planted bug blocked",
+        scope: "Agentic Customer Service Platform",
+        qualifier: "Connected without changing it: 18 of 18 executions passed on a live model, and a planted off-by-one that let medium-risk writes skip confirmation was blocked with 4 approval bypasses. Every request delivered twice still produced no duplicate cancellation or refund.",
+      },
       {
         label: "Negative control in CI",
         value: "Known-bad candidate blocked",
@@ -106,7 +113,13 @@ const projectRecords = [
       },
     ],
     roadmap: emptyRoadmap,
-    relationships: [],
+    relationships: [
+      {
+        type: "related-to",
+        targetProjectId: "agentic-customer-service-platform",
+        label: "Tested on",
+      },
+    ],
     githubUrl: "https://github.com/negativexq/agent-reliability-platform",
   },
   {

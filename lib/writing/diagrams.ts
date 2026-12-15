@@ -32,6 +32,9 @@ export const WRITING_DIAGRAM_IDS = [
   "quantity-calculation-path",
   "redis-clock-window-jump",
   "rate-limit-arrival-boundary",
+  "planted-bug-three-witnesses",
+  "judge-evidence-versions",
+  "tool-receipt-match",
 ] as const;
 
 export type WritingDiagramId = (typeof WRITING_DIAGRAM_IDS)[number];

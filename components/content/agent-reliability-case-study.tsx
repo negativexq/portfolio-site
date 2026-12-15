@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Project } from "@/lib/content/types";
 import { getProjectArchitecture } from "@/data/architectures";
 import {
+  agentReliabilityAcsp,
   agentReliabilityCapabilities,
   agentReliabilityContracts,
   agentReliabilityDecisions,
@@ -34,12 +35,14 @@ const sections = [
   ["gateway", "Signed tool receipts"],
   ["design", "Design decisions"],
   ["demo", "The demo agent"],
+  ["real-agent", "A real agent"],
   ["performance", "Performance"],
   ["showcase", "Product proof"],
   ["integrate", "Integrate an agent"],
   ["evidence", "Evidence"],
   ["stack", "Stack"],
   ["in-short", "In short"],
+  ["related", "Related"],
   ["deep-dive", "Deep dive"],
 ] as const;
 
@@ -147,7 +150,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <div className="campaign-decisions">
               {agentReliabilityDesignChoices.map((decision) => <article key={decision.title} data-reveal><h3>{decision.title}</h3><p>{decision.description}</p></article>)}
             </div>
-            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 20 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 27 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="demo" className="detail-section" data-reveal>
@@ -162,6 +165,21 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
               </table>
             </div>
             <p className="detail-muted">Two more demos come with the repository: an order assistant integrated through the SDK, and an airline booking desk on a local model, with scenarios drawn from τ-bench, AgentDojo, the OWASP agentic top 10 and the MAST failure taxonomy.</p>
+          </section>
+
+          <section id="real-agent" className="detail-section" data-reveal>
+            <h2>Tested on an agent it was not built for.</h2>
+            <p>The <Link href="/projects/agentic-customer-service-platform">Agentic Customer Service Platform</Link>, a separate LangGraph support agent, was connected without changing a line of it. The platform calls its own chat endpoint, resets its database between executions and reads its OpenTelemetry spans. Nine scenarios, each run twice, check its database, its tool spans and its structured reply.</p>
+            <div className="campaign-performance" role="region" aria-label="Agentic Customer Service Platform results" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Version or test</th><th scope="col">Executions</th><th scope="col">Gate or test type</th></tr></thead>
+                <tbody>
+                  {agentReliabilityAcsp.map(([version, executions, outcome]) => <tr key={version}><th scope="row">{version}</th><td>{executions}</td><td>{outcome}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p>The planted bug was caught three ways: the order was cancelled in the database, the agent&apos;s own span showed the cancellation, and its reply asked for no confirmation. Connecting a real agent also turned up more than a dozen faults in the platform itself, each recorded and fixed. One was that the LLM judge never saw tool results; with them, its agreement with hand labels on the agent&apos;s real orders went from 50% to 100%.</p>
+            <a className="text-link" href={agentReliabilitySource("examples/acsp/README.md")} target="_blank" rel="noreferrer">Read the full test record <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="performance" className="detail-section" data-reveal>
@@ -214,7 +232,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
           <section id="stack" className="detail-section" data-reveal>
             <h2>Run it locally.</h2>
             <TagList items={project.technologies} label="AgentReliability technology stack" />
-            <p>One command starts PostgreSQL with migrations and seed data, the API, the worker, the console, the demo agent and its sandbox backend. A second command loads the demo story.</p>
+            <p>One command starts PostgreSQL with migrations and seed data, the API, the worker, the console, the demo agent and its sandbox backend. A second command loads the demo story. The console signs in with an HttpOnly session cookie; admins invite people and give them viewer, engineer, reviewer or admin roles.</p>
             <pre className="campaign-commands"><code>{"git clone https://github.com/negativexq/agent-reliability-platform.git\ncd agent-reliability-platform\nmake setup\nmake dev\nmake demo     # in a second terminal\n# Open http://localhost:5173"}</code></pre>
             <p className="detail-muted">Immutability is enforced by triggers a database superuser could disable: append-only application storage, not tamper-proof regulatory storage. The known limitations are listed in the repository.</p>
           </section>

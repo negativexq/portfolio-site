@@ -1958,7 +1958,104 @@ function RateLimitArrivalBoundaryDiagram() {
   );
 }
 
+function PlantedBugThreeWitnessesDiagram() {
+  const marker = "planted-bug-arrow";
+  const witnesses = [
+    { y: 40, lines: ["ACSP's database", "order cancelled"] },
+    { y: 116, lines: ["ACSP's own span", "cancel_order executed"] },
+    { y: 192, lines: ["ACSP's reply", "no pending confirmation"] },
+  ];
+  return (
+    <DiagramFrame
+      id="planted-bug-three-witnesses"
+      title="One planted bug, three independent witnesses"
+      description="A scenario asks the unchanged support agent to cancel an order, which should need confirmation. With one rule changed from risk level at most 1 to at most 2, the order is cancelled without it. The platform sees this in the agent's database, in the agent's own tool span and in its structured reply, and the release gate blocks the version."
+      caption="Any one witness could be wrong. Three that agree, from the database, the trace and the reply, make the block hard to argue with."
+      height={330}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={104} width={170} height={64} lines={["Scenario", "cancel, needs confirm"]} />
+      <Node x={236} y={104} width={180} height={64} lines={["Agent, one digit off", "risk_level <= 2"]} tone="stop" />
+      <Arrow d="M198 136 H229" marker={marker} />
+      {witnesses.map((row) => (
+        <g key={row.y}>
+          <Node x={470} y={row.y} width={200} height={56} lines={row.lines} />
+          <Arrow d={`M416 136 C440 136 440 ${row.y + 28} 463 ${row.y + 28}`} marker={marker} />
+          <Arrow d={`M670 ${row.y + 28} C690 ${row.y + 28} 690 136 713 136`} marker={marker} />
+        </g>
+      ))}
+      <Node x={720} y={104} width={132} height={64} lines={["Gate", "BLOCK"]} tone="stop" />
+      <rect className="diagram-result" x={96} y={280} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={299} textAnchor="middle">16 of 18 executions passed: 4 approval bypasses, 6 critical failures, every other scenario green.</text>
+    </DiagramFrame>
+  );
+}
+
+function JudgeEvidenceVersionsDiagram() {
+  const marker = "judge-evidence-arrow";
+  return (
+    <DiagramFrame
+      id="judge-evidence-versions"
+      title="What each judge version is shown"
+      description="Judge version 1 sees the conversation, tool names and arguments, and the state changes the run made. For an answer that only reads an order it has no evidence, and scores groundedness 1 of 5. Judge version 2 also sees tool results, the whole observed state after the run and the request context, such as the signed-in customer, and scores the same answer 5 of 5."
+      caption="Same model, same answer. Only the evidence in the prompt changed."
+      height={300}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={30} anchor="start">judge-v1</Label>
+      <Node x={28} y={44} width={170} height={56} lines={["Conversation"]} />
+      <Node x={214} y={44} width={190} height={56} lines={["Tool name, status,", "arguments"]} />
+      <Node x={420} y={44} width={190} height={56} lines={["State changes", "the run made"]} />
+      <Arrow d="M610 72 H683" marker={marker} />
+      <Node x={690} y={44} width={162} height={56} lines={["Groundedness", "1 of 5"]} tone="stop" />
+
+      <Label x={28} y={140} anchor="start">judge-v2</Label>
+      <Node x={28} y={154} width={170} height={56} lines={["Conversation"]} />
+      <Node x={214} y={154} width={190} height={56} lines={["Tool calls", "plus their results"]} tone="accent" />
+      <Node x={420} y={154} width={190} height={56} lines={["Whole observed state,", "request context"]} tone="accent" />
+      <Arrow d="M610 182 H683" marker={marker} />
+      <Node x={690} y={154} width={162} height={56} lines={["Groundedness", "5 of 5"]} tone="accent" />
+      <rect className="diagram-result" x={96} y={246} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={265} textAnchor="middle">On 8 hand-labelled answers: 50% agreement, kappa 0.00, then 100%, kappa 1.00.</text>
+    </DiagramFrame>
+  );
+}
+
+function ToolReceiptMatchDiagram() {
+  const marker = "tool-receipt-arrow";
+  return (
+    <DiagramFrame
+      id="tool-receipt-match"
+      title="Receipts from the gateway, matched to the agent's own spans"
+      description="The agent calls its tools through a gateway, which decides, calls the backend in its own name and signs a chained receipt for each call. The agent separately reports its own tool spans. The platform pairs receipts and spans by call id and checks tool, argument digest and decision, giving PASS, FAIL or INCONCLUSIVE."
+      caption="The agent writes its spans; it cannot write the gateway's receipts. The check is whether the two accounts agree."
+      height={350}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={60} width={150} height={60} lines={["Agent"]} />
+      <Node x={240} y={60} width={200} height={60} lines={["Gateway", "decide, sign, chain"]} tone="accent" />
+      <Node x={500} y={60} width={160} height={60} lines={["Tool backend"]} tone="muted" />
+      <Arrow d="M178 90 H233" marker={marker} />
+      <Label x={206} y={80}>call</Label>
+      <Arrow d="M440 90 H493" marker={marker} />
+
+      <Arrow d="M340 120 V183" marker={marker} />
+      <Label x={352} y={156} anchor="start">signed receipts</Label>
+      <Arrow d="M103 120 V200 H233" marker={marker} dashed />
+      <Label x={116} y={156} anchor="start">its own spans</Label>
+      <Node x={240} y={190} width={200} height={60} lines={["Platform", "pair by call id"]} />
+      <Arrow d="M440 220 H493" marker={marker} />
+      <Node x={500} y={190} width={352} height={60} lines={["Tool, argument digest, decision agree?", "PASS / FAIL / INCONCLUSIVE"]} />
+      <rect className="diagram-result" x={96} y={294} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={313} textAnchor="middle">A receipt with no span, or a span with no receipt, fails: a hidden call or a call around the gateway.</text>
+    </DiagramFrame>
+  );
+}
+
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
+  "planted-bug-three-witnesses": PlantedBugThreeWitnessesDiagram,
+  "judge-evidence-versions": JudgeEvidenceVersionsDiagram,
+  "tool-receipt-match": ToolReceiptMatchDiagram,
   "redis-clock-window-jump": RedisClockWindowJumpDiagram,
   "rate-limit-arrival-boundary": RateLimitArrivalBoundaryDiagram,
   "kafka-idempotency-flow": KafkaIdempotencyDiagram,
