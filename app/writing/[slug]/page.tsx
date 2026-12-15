@@ -87,6 +87,9 @@ export default async function WritingArticlePage({ params }: WritingPageProps) {
     },
     mainEntityOfPage: articleUrl,
     url: articleUrl,
+    image: `${articleUrl}/opengraph-image?v=${article.dateModified ?? article.datePublished}`,
+    articleSection: article.category,
+    inLanguage: "en",
     keywords: article.tags,
   };
 

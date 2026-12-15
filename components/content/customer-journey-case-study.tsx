@@ -143,6 +143,23 @@ export function CustomerJourneyCaseStudy({ project }: { project: Project }) {
             </div>
             <p>No index, cache, connection pool increase or Redis was added. The worker&apos;s claims now walk the ordered pending indexes first and filter after, and drains continue from where they left off instead of rescanning the queue.</p>
             <p className="detail-muted">PostgreSQL 17 in Docker, limited to 2 CPU and 2 GiB, two final repetitions. Ingestion latency did not improve, because the faster producer meets the per-workspace request limiter.</p>
+            <h3>Where the time goes now.</h3>
+            <p>A later round measured the same workload with the provider&apos;s channel limit lifted, on two and four database CPUs. It found a regression first: a metric projector added on November 12 competed with the runtime for two cores and made executions take 18 s longer to complete. The projector now yields to due runtime and delivery work while metrics are less than 30 s behind.</p>
+            <div className="campaign-performance" role="region" aria-label="Measured performance on two and four database CPUs" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Run, November 2026</th><th scope="col">All executions completed</th><th scope="col">All messages accepted</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">2 CPU, defaults, Nov 10</th><td>45.3 s</td><td>87.5 s</td></tr>
+                  <tr><th scope="row">2 CPU, defaults, with the new projector</th><td>63.5 s</td><td>81.6 s</td></tr>
+                  <tr><th scope="row">2 CPU, defaults, projector yielding</th><td>52.5 s</td><td>74.6 s</td></tr>
+                  <tr><th scope="row">2 CPU, tuned</th><td>61.8 s</td><td>61.8 s</td></tr>
+                  <tr><th scope="row">4 CPU, tuned</th><td>37.4 s</td><td>37.5 s</td></tr>
+                  <tr><th scope="row">4 CPU, tuned, projector yielding</th><td>32.4 s</td><td>32.4 s</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Tuned means four scheduling loops, four dispatchers, sixteen jobs per worker, messages sent in batches of eight and one early ANALYZE of the delivery queue; these are benchmark settings, not product defaults. With them, delivery keeps pace with the runtime and every message is accepted the moment the last execution completes. Going from two to four database CPUs makes the tuned pipeline 1.65 times faster, and the database uses nearly every core it gets, so it is still the limit.</p>
+            <p className="detail-muted">Single local runs on tmpfs, not confidence intervals or production service levels; repeated 2-CPU runs of the same change varied by several seconds. No run had a failed execution or a duplicate logical action, and the projected metrics matched the source rows in every run. Completion on two CPUs is still slower than on November 10: the projector costs CPU even when it waits.</p>
             <a className="text-link" href={journeySource("docs/PERFORMANCE.md")} target="_blank" rel="noreferrer">Read the measurements <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 

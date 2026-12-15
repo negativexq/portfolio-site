@@ -117,6 +117,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     name: project.title,
     description: project.directAnswer,
     url: projectUrl,
+    image: `${projectUrl}/opengraph-image`,
     codeRepository: project.githubUrl,
     programmingLanguage: project.technologies,
     keywords:

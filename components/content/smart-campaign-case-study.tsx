@@ -103,8 +103,22 @@ export function SmartCampaignCaseStudy({ project }: { project: Project }) {
             <h3>Why sending stays at 100</h3>
             <p>The delivery budget keeps calls within the configured provider allowance. SMS and email have independent queues and limits, so trouble on one channel does not hold up the other. More workers can share the work while Redis coordinates the same channel budget. Provider latency, retries and pauses can reduce the accepted rate below that ceiling.</p>
             <p>The performance work focused on avoiding repeated history scans: snapshot approved audiences, keep finished-run counts, index progress reads and read list previews from generated columns. Twenty open campaign pages then needed four database queries a second instead of eighty, and hidden tabs stopped polling.</p>
-            <p className="detail-muted">API, PostgreSQL and the load generator shared an 8-CPU Docker environment on one Mac. Read throughput and the configured send rate measure different operations; these tests do not establish a 2,500-message/s delivery capacity.</p>
-            <a className="text-link" href={campaignSource("docs/performance.md#optimization-log")} target="_blank" rel="noreferrer">Read the measurements and optimization history <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <h3>What a 2.5-hour soak found</h3>
+            <p>A soak sent 73 campaigns of 12,192 deliveries each, back to back, with the demo&apos;s provider faults and 20 clients reading the API, while the database grew from 1.5 to 2.5 million deliveries. Two reads slowed down as it grew. The report of a just-finished campaign took 31 to 47 s: its statistics were older than the campaign, PostgreSQL guessed a few rows and chose a nested loop that compared 70 million row pairs. The delivery monitor read the whole table for a few dozen rows.</p>
+            <p>The report now joins nothing: deliveries, events and calls are each read through the campaign&apos;s index and grouped together, so no plan can go quadratic, and a test forces the plans old statistics would choose and fails on any join. A partial index holds only the deliveries the monitor shows.</p>
+            <div className="campaign-performance" role="region" aria-label="Soak results before and after the fix" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Same soak load</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Report right after a campaign</th><td>31 to 47 s</td><td>0.13 to 0.32 s</td></tr>
+                  <tr><th scope="row">Delivery monitor endpoint</th><td>0.55 s</td><td>3.4 to 6 ms</td></tr>
+                  <tr><th scope="row">PostgreSQL CPU, first 15 minutes</th><td>722%</td><td>112% and 109%</td></tr>
+                  <tr><th scope="row">API p95, 20 clients</th><td>4.28 s</td><td>19.6 and 17.1 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="detail-muted">Before is the long soak; after is two 15-minute soaks of the fixed build with the same campaigns, faults and clients. API, PostgreSQL and the load generator shared an 8-CPU Docker environment on one Mac. Read throughput and the configured send rate measure different operations; these tests do not establish a 2,500-message/s delivery capacity.</p>
+            <a className="text-link" href={campaignSource("docs/performance.md#step-10-plans-that-cannot-go-quadratic")} target="_blank" rel="noreferrer">Read the soak and the optimization history <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="architecture" className="detail-section" data-reveal>

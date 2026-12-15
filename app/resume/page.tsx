@@ -11,7 +11,7 @@ import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 
 const RESUME_DESCRIPTION =
-  "Resume of Ömer Faruk Koç, AI Platform & MLOps Engineer: AI products with Go and Python backends, ML platforms, agent systems and RAG, with measured performance and reliability.";
+  "Resume of Ömer Faruk Koç, AI Platform & MLOps Engineer: ML platforms, agent systems and RAG with Go and Python backends, with measured results.";
 
 // Same projects, same order as "Selected Engineering Projects" in the PDF.
 const SELECTED_PROJECT_IDS = [

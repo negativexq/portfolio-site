@@ -35,6 +35,7 @@ export const WRITING_DIAGRAM_IDS = [
   "planted-bug-three-witnesses",
   "judge-evidence-versions",
   "tool-receipt-match",
+  "stale-statistics-plan",
 ] as const;
 
 export type WritingDiagramId = (typeof WRITING_DIAGRAM_IDS)[number];

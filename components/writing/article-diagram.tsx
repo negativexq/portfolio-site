@@ -2052,7 +2052,40 @@ function ToolReceiptMatchDiagram() {
   );
 }
 
+function StaleStatisticsPlanDiagram() {
+  const marker = "stale-stats-arrow";
+  return (
+    <DiagramFrame
+      id="stale-statistics-plan"
+      title="The same report, two plans"
+      description="With statistics that know the campaign, PostgreSQL estimates about 12,000 deliveries and hashes the join: about 20 ms. For a campaign newer than the statistics it guesses a few rows and picks a nested loop that reads the grouped events once per delivery: 70 million comparisons and 31 to 47 seconds. The rewritten query joins nothing, so both cases take 22 to 31 ms."
+      caption="The fast and slow runs were the same query; only the planner's estimate of the newest campaign differed."
+      height={330}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={40} width={200} height={58} lines={["Statistics know", "the campaign"]} />
+      <Arrow d="M228 69 H281" marker={marker} />
+      <Node x={288} y={40} width={250} height={58} lines={["Estimate ~12,000 rows", "hash join"]} />
+      <Arrow d="M538 69 H591" marker={marker} />
+      <Node x={598} y={40} width={254} height={58} lines={["About 20 ms"]} tone="accent" />
+
+      <Node x={28} y={130} width={200} height={58} lines={["Campaign newer than", "the statistics"]} />
+      <Arrow d="M228 159 H281" marker={marker} />
+      <Node x={288} y={130} width={250} height={58} lines={["Guess a few rows", "nested loop"]} tone="stop" />
+      <Arrow d="M538 159 H591" marker={marker} />
+      <Node x={598} y={130} width={254} height={58} lines={["70 million comparisons", "31 to 47 s"]} tone="stop" />
+
+      <Node x={28} y={220} width={200} height={58} lines={["Rewritten report"]} tone="accent" />
+      <Arrow d="M228 249 H281" marker={marker} />
+      <Node x={288} y={220} width={250} height={58} lines={["Three index reads,", "UNION ALL, no join"]} tone="accent" />
+      <Arrow d="M538 249 H591" marker={marker} />
+      <Node x={598} y={220} width={254} height={58} lines={["22 to 31 ms", "whatever the plan"]} tone="accent" />
+    </DiagramFrame>
+  );
+}
+
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
+  "stale-statistics-plan": StaleStatisticsPlanDiagram,
   "planted-bug-three-witnesses": PlantedBugThreeWitnessesDiagram,
   "judge-evidence-versions": JudgeEvidenceVersionsDiagram,
   "tool-receipt-match": ToolReceiptMatchDiagram,

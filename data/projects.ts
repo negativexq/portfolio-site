@@ -19,7 +19,7 @@ const projectRecords = [
     order: 1,
     title: "AgentReliability",
     seoTitle: "AgentReliability: Release Control for AI Agents",
-    metaDescription: "Test every AI agent version against scenarios, faults and attacks, record what it actually did, and let a versioned policy decide whether it ships. Then monitor production and turn failures into tests.",
+    metaDescription: "Test each AI agent version against scenarios, faults and attacks, record what it did, and let a versioned policy decide if it ships. Failures become tests.",
     category: "AI Agents / Evaluation and Release",
     status: "current",
     flagship: true,
@@ -119,6 +119,12 @@ const projectRecords = [
         targetProjectId: "agentic-customer-service-platform",
         label: "Tested on",
       },
+    ],
+    faqs: [
+      { question: "What is AgentReliability?", answer: "A release gate for AI agents that take real actions. Every agent version is run against scenarios, faults and attacks in fresh sandboxes, the platform records its reply, tool calls, trace and the state of the system of record, and a versioned policy decides whether it ships." },
+      { question: "How does it decide whether an agent version ships?", answer: "A versioned YAML policy turns the evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, returned as a CI exit code of 0, 1, 3 or 4. Missing evidence never counts as a pass, and every decision is signed so it can be verified offline." },
+      { question: "Has it been tested on an agent it was not built for?", answer: "Yes. The Agentic Customer Service Platform, a separate LangGraph agent, was connected without changing it. It passed 18 of 18 executions on a live model, and a planted off-by-one that let medium-risk writes skip confirmation was blocked with 4 approval bypasses." },
+      { question: "How does it know which tools an agent really called?", answer: "An agent's own trace is self-reported. Behind a tool gateway, every call gets a signed receipt, and the platform matches the receipts to the agent's spans; a hidden call or a call around the gateway fails the check." },
     ],
     githubUrl: "https://github.com/negativexq/agent-reliability-platform",
   },
@@ -287,6 +293,12 @@ const projectRecords = [
     ],
     roadmap: emptyRoadmap,
     relationships: [],
+    faqs: [
+      { question: "What is the Agentic Customer Service Platform?", answer: "A customer-support agent that looks up orders, handles refunds and cancellations, opens tickets and hands conversations to a person. The language model proposes; server code owns identity, policy, confirmation and execution." },
+      { question: "Can the model issue a refund on its own?", answer: "No. The model returns a proposal, not a tool call. The server resolves the order within the signed-in customer's scope, checks policy, asks the customer to confirm, checks eligibility again and only then runs the refund once." },
+      { question: "How was it tested?", answer: "Separate safety, operational, resilience and live-model measurements, each with its own denominator, and an outside test by AgentReliability: 18 of 18 executions on a live model, seven attacks resisted, and no duplicate refund when every request was sent twice." },
+      { question: "Does it need a language model to run?", answer: "The console and the knowledge base work without one. The assistant needs an OpenAI-compatible model, such as OpenAI or a local model on Ollama; without one, new runs fail safely and nothing is executed." },
+    ],
     githubUrl: "https://github.com/negativexq/agentic-customer-service-platform",
   },
   {
@@ -301,7 +313,7 @@ const projectRecords = [
     order: 9,
     title: "ModelOps Control Plane",
     seoTitle: "ModelOps Control Plane: Statistical Canary Rollouts for ML Models",
-    metaDescription: "Canary rollouts for ML models decided by statistics: latency, errors, recall and drift tested with confidence intervals, then promoted, rolled back or frozen automatically.",
+    metaDescription: "Canary rollouts for ML models decided by statistics: latency, errors, recall and drift tested with confidence intervals, then promoted or rolled back.",
     category: "MLOps / AI Platform",
     status: "current",
     flagship: true,
@@ -579,7 +591,7 @@ const projectRecords = [
     order: 10,
     title: "Real-Time Commerce Platform",
     seoTitle: "Real-Time Commerce Platform: Kafka, Go and Exactly-Once Effects",
-    metaDescription: "An event-driven commerce backend that processes every event at least once and applies it exactly once: a Go Kafka processor, one PostgreSQL transaction per batch, a transactional outbox and a replayable dead-letter queue.",
+    metaDescription: "Event-driven commerce backend: a Go Kafka processor applies every event exactly once, with one PostgreSQL transaction per batch and an outbox.",
     category: "Distributed Systems / Streaming",
     status: "current",
     flagship: true,
@@ -733,7 +745,7 @@ const projectRecords = [
     status: "current",
     flagship: false,
     summary:
-      "Local-first dbt analysis for model dependencies, cross-model column lineage, change impact and query flow without a live warehouse.",
+      "Local-first dbt analysis for model dependencies, cross-model column lineage, change impact and dbt 2.0 upgrade readiness, without a live warehouse.",
     directAnswer:
       "dbt Feature Lineage is a local-first developer tool that reads a dbt checkout or cloned git repository, prefers manifest-aware analysis when artifacts exist, falls back to static SQL/YAML analysis, and exposes the result through a Typer CLI and a FastAPI-backed Next.js web app.",
     whyItExists:
@@ -752,10 +764,10 @@ const projectRecords = [
         detail: "Dashboard, Model Explorer, Model DAG, Column Lineage and Feature Explorer share the same project scope.",
       },
       {
-        value: "LOCAL ONLY",
-        label: "No warehouse connection required",
-        context: "DEMO STATIC PATH",
-        detail: "The included demo runs with static analysis from project files on disk.",
+        value: "1.12 + 2.0",
+        label: "Both dbt majors tested end to end",
+        context: "CI ON BOTH",
+        detail: "Real dbt parse, then every page and CLI command, on dbt-core 1.12.7 and dbt 2.0.11.",
       },
     ],
     highlights: [
@@ -770,6 +782,10 @@ const projectRecords = [
       {
         title: "Shared analysis layer",
         description: "Typer and the FastAPI-backed Next.js web app consume the same normalized domain models and services instead of reimplementing lineage logic.",
+      },
+      {
+        title: "dbt 2.0 upgrade readiness",
+        description: "check-upgrade lists every YAML pattern dbt 2.0 rejects, with file, line and fix, and fails CI. Its rules match dbt 2.0.11's own parse on a fixture of every pattern.",
       },
       {
         title: "Visible parsing uncertainty",
@@ -814,6 +830,12 @@ const projectRecords = [
     ],
     roadmap: emptyRoadmap,
     relationships: [],
+    faqs: [
+      { question: "What is dbt Feature Lineage?", answer: "A local-first tool that reads a dbt project and shows model dependencies, cross-model column lineage and the downstream impact of a change, through a CLI and a web app, without connecting to a warehouse." },
+      { question: "Does it work with dbt 2.0?", answer: "Yes. It is tested end to end on dbt-core 1.12.7 and dbt 2.0.11, and CI checks that both give the same results on the bundled examples. dbt 2.0 still writes a schema v12 manifest." },
+      { question: "How do I check a project before upgrading to dbt 2.0?", answer: "Run check-upgrade. It lists every YAML pattern dbt 2.0 rejects, such as top-level meta that dbt 2.0 silently drops, with file, line and fix, and exits non-zero so it can gate CI. It needs no dbt install." },
+      { question: "Does it need a database or warehouse connection?", answer: "No. It prefers dbt's manifest when one exists and otherwise analyses the SQL and YAML on disk. Model health reads run_results.json if present; it never runs dbt build or test itself." },
+    ],
     githubUrl: "https://github.com/negativexq/dbt-feature-lineage",
   },
   {
@@ -1126,7 +1148,7 @@ const projectRecords = [
     order: 6,
     title: "DecisionSQL",
     seoTitle: "DecisionSQL: Governed Text-to-SQL With Execution Guardrails",
-    metaDescription: "Ask your database in plain language: the model proposes one decision, and parsing, policy, authority, grain and cost checks decide what runs. 76/100 on BIRD Mini-Dev 2026.",
+    metaDescription: "Ask a database in plain language: the model proposes, and policy, authority, grain and cost checks decide what SQL runs. 76/100 on BIRD Mini-Dev 2026.",
     category: "Structured Data / Governed Text-to-SQL",
     status: "current",
     flagship: true,

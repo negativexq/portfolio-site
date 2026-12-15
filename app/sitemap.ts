@@ -8,17 +8,33 @@ const BASE_URL = "https://omerfkoc.dev";
 // These dates track the latest content-affecting commit for each route.
 // Update the relevant entry whenever published page content changes.
 const routeLastModified = {
-  home: "2026-11-20",
-  projects: "2026-11-20",
+  home: "2026-12-16",
+  projects: "2026-12-16",
   platform: "2026-09-09",
   experience: "2026-11-20",
-  graph: "2026-11-20",
+  graph: "2026-12-16",
   learning: "2026-08-13",
-  writing: "2026-09-09",
+  writing: "2026-12-16",
   resume: "2026-11-20",
-  recruiters: "2026-11-20",
+  recruiters: "2026-12-16",
   projectCaseStudies: "2026-11-20",
 } as const;
+
+// Per case study, the latest commit that changed what the page says.
+const projectLastModified: Record<string, string> = {
+  "agent-reliability-platform": "2026-12-16",
+  "agentic-customer-service-platform": "2026-12-16",
+  "customer-journey-composer": "2026-12-16",
+  "smart-campaign-composer": "2026-12-16",
+  "dbt-feature-lineage": "2026-12-16",
+  "decision-sql": "2026-12-16",
+  "modelops-control-plane": "2026-12-16",
+  "real-time-commerce-platform": "2026-12-16",
+  "agentic-sre": "2026-12-03",
+  "repo-context-forge": "2026-12-03",
+  "production-rag-platform": "2026-08-26",
+  "terraform-docker-infrastructure-lab": "2026-09-11",
+};
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -35,7 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${BASE_URL}/projects/${project.slug}`,
-    lastModified: routeLastModified.projectCaseStudies,
+    lastModified: projectLastModified[project.slug] ?? routeLastModified.projectCaseStudies,
     changeFrequency: "monthly",
     priority: project.flagship ? 0.8 : 0.5,
   }));

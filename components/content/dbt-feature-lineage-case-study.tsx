@@ -13,6 +13,7 @@ import {
   dbtFeatureLineageScreenshots,
   dbtFeatureLineageStack,
   dbtFeatureLineageSurfaces,
+  dbtFeatureLineageUpgradeRules,
 } from "@/data/dbt-feature-lineage";
 import { ArchitectureDiagram } from "./architecture-diagram";
 import { MetricGrid } from "./metric-grid";
@@ -30,6 +31,7 @@ const sections = [
   ["inputs", "Input boundary"],
   ["surfaces", "Product surface"],
   ["impact", "Impact semantics"],
+  ["upgrade", "dbt 2.0 readiness"],
   ["architecture", "Architecture"],
   ["decisions", "Design decisions"],
   ["evidence", "Reproducible path"],
@@ -240,6 +242,35 @@ export function DbtFeatureLineageCaseStudy({ project }: DbtFeatureLineageCaseStu
             </div>
           </section>
 
+          <section id="upgrade" className="detail-section" data-reveal>
+            <p className="detail-kicker">dbt 2.0 readiness</p>
+            <h2>Find what dbt 2.0 will reject before you move.</h2>
+            <p>
+              dbt 2.0 reads YAML more strictly, and some of what it rejects it drops without failing: an owner set in a
+              top-level meta block simply disappears. <code>check-upgrade</code> scans the project&apos;s YAML and lists
+              each incompatibility with its file, line and fix. It needs no dbt install and exits non-zero, so it can
+              gate a migration branch in CI.
+            </p>
+            <div className="campaign-performance" role="region" aria-label="What check-upgrade finds" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Pattern</th><th scope="col">Why it matters in dbt 2.0</th><th scope="col">Severity</th></tr></thead>
+                <tbody>
+                  {dbtFeatureLineageUpgradeRules.map(([pattern, why, severity]) => <tr key={pattern}><th scope="row">{pattern}</th><td>{why}</td><td>{severity}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The rules were checked against dbt 2.0.11&apos;s own parser: on a fixture containing every pattern, the
+              command flags exactly the lines dbt reports. It reports and changes nothing, so it complements dbt
+              Labs&apos; dbt-autofix as a gate before and after a rewrite.
+            </p>
+            <p>
+              The rest of the tool runs on both majors. dbt 2.0 still writes a schema v12 manifest, so lineage needed no
+              schema change. When dbt 2.0 exits with errors for config it only ignores, it still writes a complete
+              manifest; the app uses it and shows dbt&apos;s errors by file and line instead of falling back to raw SQL.
+            </p>
+          </section>
+
           <section id="evidence" className="detail-section" data-reveal>
             <p className="detail-kicker">Reproducible path</p>
             <h2>Short path from clone to inspection.</h2>
@@ -252,8 +283,8 @@ export function DbtFeatureLineageCaseStudy({ project }: DbtFeatureLineageCaseStu
               <pre><code>{dbtFeatureLineageCommands.join("\n")}</code></pre>
             </div>
             <div className="dbt-evidence-row">
-              <div><span>Release history</span><strong>v0.1 → v0.8 complete</strong><p>Core input, lineage, impact, visualization and explorer milestones are marked complete in the repository roadmap.</p></div>
-              <div><span>Quality loop</span><strong>Build, test, lint</strong><p>Docker, pytest and Ruff are first-class Makefile commands in the documented development path.</p></div>
+              <div><span>Release history</span><strong>v0.1 → v0.8 and dbt 2.0 complete</strong><p>Core input, lineage, impact, visualization, explorer and dbt 2.0 support milestones are marked complete in the repository roadmap.</p></div>
+              <div><span>Quality loop</span><strong>Build, test, lint, two dbt majors</strong><p>Docker, pytest and Ruff are first-class Makefile commands. A CI job parses the bundled examples with dbt-core 1.12 and dbt 2.0 and checks both give the same results.</p></div>
             </div>
           </section>
 

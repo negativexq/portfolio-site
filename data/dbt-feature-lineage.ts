@@ -27,11 +27,11 @@ export const dbtFeatureLineageMetrics: readonly Metric[] = [
       "Dashboard, Model Explorer, Model DAG, Column Lineage and Feature Explorer share the same project and model-group selection.",
   },
   {
-    value: "LOCAL ONLY",
-    label: "No warehouse connection required",
-    context: "DEMO STATIC PATH",
+    value: "1.12 + 2.0",
+    label: "Both dbt majors tested end to end",
+    context: "CI ON BOTH",
     detail:
-      "The demo project runs through static analysis, so the exploration loop stays local and the dbt project is not changed.",
+      "Real dbt parse, then every page and CLI command, on dbt-core 1.12.7 and dbt 2.0.11, with identical results on the bundled examples.",
   },
 ];
 
@@ -76,15 +76,15 @@ export const dbtFeatureLineageModes = [
 export const dbtFeatureLineageSurfaces = [
   {
     name: "Select Project",
-    purpose: "Point at a local directory or clone from a git URL, choose a dbt project and optionally scope the app to a model group.",
+    purpose: "Point at a local directory or clone from a git URL, see which dbt version wrote the manifest and any dbt errors by file and line, and optionally scope the app to a model group.",
   },
   {
     name: "Model Explorer",
-    purpose: "Inspect one model through overview, query flow, columns and raw SQL views.",
+    purpose: "See what a model reads from and what reads it, then inspect it through overview, query flow, columns and raw SQL views.",
   },
   {
     name: "Model DAG",
-    purpose: "See model-level dependencies and inspect materialization, owner, tests, description and tags.",
+    purpose: "Find a model by name, light up its upstream and downstream path, or focus on its ancestors and descendants only.",
   },
   {
     name: "Column Lineage",
@@ -114,12 +114,20 @@ export const dbtFeatureLineageDecisions = [
   },
 ] as const;
 
+export const dbtFeatureLineageUpgradeRules = [
+  ["Top-level meta, tags or docs on a model, column or source", "They must move under config, or dbt 2.0 silently drops them, owners included.", "Error"],
+  ["Generic test arguments at the top level", "They must move under arguments.", "Error"],
+  ["Source freshness outside config:", "It must move under config.", "Error"],
+  ["A var that refers to itself", "Crashes dbt 2.0's parser.", "Blocker"],
+  ["The tests: key", "Deprecated in favour of data_tests.", "Info, fails with --strict"],
+] as const;
+
 export const dbtFeatureLineageStack = [
   ["Backend", "Python 3.12, FastAPI, Typer, Uvicorn"],
-  ["Analysis", "dbt Core, sqlglot, NetworkX, Jinja2, PyYAML, Pydantic"],
+  ["Analysis", "dbt-core 1.12 and dbt 2.0, sqlglot, NetworkX, Jinja2, PyYAML, Pydantic"],
   ["Frontend", "Next.js, TypeScript, Tailwind CSS, React Flow"],
   ["Delivery", "Docker, Docker Compose, Make"],
-  ["Quality", "pytest, Ruff"],
+  ["Quality", "pytest, Ruff, a CI job on both dbt majors"],
 ] as const;
 
 export const dbtFeatureLineageCommands = [
@@ -129,6 +137,7 @@ export const dbtFeatureLineageCommands = [
   "make web",
   "dbt-feature-lineage analyze examples/sample_banking_dbt",
   "dbt-feature-lineage lineage examples/sample_banking_dbt customer_id --direction downstream --impact",
+  "dbt-feature-lineage check-upgrade examples/sample_banking_dbt",
 ] as const;
 
 export const dbtFeatureLineageScreenshots = [
