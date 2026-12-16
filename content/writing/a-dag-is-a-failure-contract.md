@@ -24,7 +24,7 @@ seoTitle: "Airflow DAGs: Retry Semantics, Idempotent Tasks and Backfills"
 ---
 Most orchestration writing is about the schedule. Cron expression, dependencies, a picture of boxes with arrows. That part is easy, and it is not what decides whether a pipeline survives contact with production.
 
-A DAG that runs correctly once is a solved problem. A DAG that runs correctly the *second* time, after a task died halfway through, after someone reran yesterday, after a backfill covered three weeks of windows in parallel, is the actual engineering. What a DAG really encodes is a set of promises about failure.
+A DAG that runs correctly once is a solved problem. A DAG that runs correctly the second time, after a task died halfway through, after someone reran yesterday, after a backfill covered three weeks of windows in parallel, is the actual engineering. What a DAG really encodes is a set of promises about failure.
 
 :::diagram dag-retry-semantics
 

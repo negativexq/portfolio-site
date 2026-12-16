@@ -27,7 +27,7 @@ seoTitle: "Signed Receipts for AI Agent Tool Calls"
 ---
 Most checks on what an AI agent did read the agent's own trace. The agent emits a span for each tool call, and the evaluator reads the spans: was the refund tool called, was the deletion tool not called, did an approval come first.
 
-Every one of those answers rests on the agent's word. A buggy or compromised agent can leave a call out of its trace, change its arguments or report an approval it never had. A check that a tool was not called, read from spans, proves only that the agent did not *report* calling it.
+Every one of those answers rests on the agent's word. A buggy or compromised agent can leave a call out of its trace, change its arguments or report an approval it never had. A check that a tool was not called, read from spans, proves only that the agent did not report calling it.
 
 [AgentReliability](/projects/agent-reliability-platform) labels that evidence for what it is, `self_reported`, and keeps it apart from evidence the agent cannot write itself.
 

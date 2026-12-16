@@ -30,7 +30,7 @@ The number that justified shipping it was different: **63 rescues and 0 drops**.
 
 ## Rescues and drops are the unit, the aggregate is the summary
 
-The [platform](/projects/knowledge-base-rag) defines both precisely, because the definitions are what make the comparison usable. A *rescue* is a result that enters the post-rerank top five after being absent from the pre-rerank top five. A *drop* is a result that was present before reranking and absent after.
+The [platform](/projects/knowledge-base-rag) defines both precisely, because the definitions are what make the comparison usable. A "rescue" is a result that enters the post-rerank top five after being absent from the pre-rerank top five. A "drop" is a result that was present before reranking and absent after.
 
 Recall@5 moving from `0.9563` to `1.0000` is the net of those two. It cannot tell you which happened. A reranker that produced 80 rescues and 17 drops could report a similar aggregate improvement while actively breaking seventeen queries that used to work.
 

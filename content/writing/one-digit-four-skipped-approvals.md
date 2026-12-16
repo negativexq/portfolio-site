@@ -33,7 +33,7 @@ So the [Agentic Customer Service Platform](/projects/agentic-customer-service-pl
 
 ## Connecting it without touching it
 
-The connection is a folder in the platform's repository, [`examples/acsp`](https://github.com/negativexq/agent-reliability-platform/blob/main/examples/acsp/README.md):
+The connection is a folder in the platform's repository, [examples/acsp](https://github.com/negativexq/agent-reliability-platform/blob/main/examples/acsp/README.md):
 
 - The agent version's HTTP adapter calls ACSP's own `POST /agent/chat`. The platform's session id becomes ACSP's conversation id, and ACSP's whole structured reply (intent, pending action, error category) is what the checks read.
 - A small state service is the only code added. It resets ACSP's database with ACSP's own QA reset and returns orders, refunds, tickets, escalations and idempotency receipts as a snapshot, before and after each execution.
@@ -66,7 +66,7 @@ Two quieter results belong next to this one. An earlier connected version export
 
 The test ran both ways. Connecting ACSP exposed six gaps when it was first wired up, and the later runs found more. A few of them:
 
-- A check for false success counted only records the run created. ACSP really did cancel an order, and the platform reported a critical *false success* against it. Records the run changed now count.
+- A check for false success counted only records the run created. ACSP really did cancel an order, and the platform reported a critical "false success" against it. Records the run changed now count.
 - A simulated user that ended the conversation with its confirmation had that last message dropped, so the refund it confirmed never happened.
 - Chaos runs whose first fault ended the execution disappeared from the resilience summary, which reported 0 faults fired out of 18.
 - The response schema was checked on the last reply only, so a multi-turn conversation could break the contract earlier without anyone noticing.
