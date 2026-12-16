@@ -13,6 +13,7 @@ export const profile = {
   links: {
     github: "https://github.com/negativexq",
     linkedin: "https://linkedin.com/in/omerfkoc",
+    medium: "https://medium.com/@omerfkoc",
     email: "mailto:omerfkoc98@gmail.com",
     website: "https://omerfkoc.dev",
   },

@@ -212,6 +212,7 @@ export type Profile = {
   links: {
     github: string;
     linkedin: string;
+    medium: string;
     email: string;
     website: string;
   };

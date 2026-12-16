@@ -5183,6 +5183,10 @@ a {
   transition: color var(--motion-fast) ease;
 }
 
+.writing-medium-link {
+  margin-left: 1.25rem;
+}
+
 .writing-rss-link:hover {
   color: var(--accent);
 }

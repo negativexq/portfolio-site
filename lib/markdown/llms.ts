@@ -50,6 +50,6 @@ export function renderLlmsTxt(
       ? articles.map((article) => `- ${base}/writing/${article.slug} — ${article.description}`).join("\n")
       : undefined,
     "## External profiles",
-    [`- GitHub: ${profile.links.github}`, `- LinkedIn: ${profile.links.linkedin}`].join("\n"),
+    [`- GitHub: ${profile.links.github}`, `- LinkedIn: ${profile.links.linkedin}`, `- Medium: ${profile.links.medium}`].join("\n"),
   ]);
 }

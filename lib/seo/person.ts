@@ -36,7 +36,7 @@ export function personId(profile: Profile): string {
 /** sameAs only ever includes links that already exist in
  * data/profile.ts -- nothing here is guessed or invented. */
 export function buildPersonEntity(profile: Profile, engineeringAreas: readonly EngineeringArea[]): PersonEntity {
-  const sameAs = [profile.links.github, profile.links.linkedin].filter(
+  const sameAs = [profile.links.github, profile.links.linkedin, profile.links.medium].filter(
     (url): url is string => typeof url === "string" && url.length > 0,
   );
   // Engineering areas are the site's existing skill taxonomy (see
