@@ -44,7 +44,7 @@ Nothing about the query changes between a fast run and a slow one. The bug lives
 
 ## The obvious fixes
 
-**Run `ANALYZE` after every campaign.** It would work, and it would make a query's speed depend on a maintenance step someone must remember. The next query with the same shape would have the same problem.
+**Run** `ANALYZE` **after every campaign.** It would work, and it would make a query's speed depend on a maintenance step someone must remember. The next query with the same shape would have the same problem.
 
 **Join each delivery to its own events by key.** This was the first rewrite tried. With old statistics PostgreSQL still read all of the campaign's events for every delivery, through the campaign index. Without the campaign condition, it scanned every event ever received.
 

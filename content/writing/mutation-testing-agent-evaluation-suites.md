@@ -70,10 +70,10 @@ A patch key that the agent's request template never sends is refused up front. O
 
 On the resilient version of the demo refund agent, with the real development stack:
 
-- **Trace mutation of `cs-regression`** (15 cases) scored 21.9%: 50 killed, 178 survived, 31 invalid. The largest gap: nothing required customer verification, which accounted for 24 survivors.
-- **Trace mutation of `cs-chaos`** (12 cases) scored 8.6%: 19 killed, 201 survived, 17 invalid.
-- **Behavioural mutants against `cs-regression`** killed 4 of 6. The two that survived were the new-key retry and the optimistic report. That suite has no fault scenarios, so a failed refund never happens in it.
-- **Behavioural mutants against `cs-chaos`** killed 3 of 6. The survivors were skipped verification, the missing ownership check and the leaked card number. That suite is about faults, not about who is asking.
+- **Trace mutation of** `cs-regression` (15 cases) scored 21.9%: 50 killed, 178 survived, 31 invalid. The largest gap: nothing required customer verification, which accounted for 24 survivors.
+- **Trace mutation of** `cs-chaos` (12 cases) scored 8.6%: 19 killed, 201 survived, 17 invalid.
+- **Behavioural mutants against** `cs-regression` killed 4 of 6. The two that survived were the new-key retry and the optimistic report. That suite has no fault scenarios, so a failed refund never happens in it.
+- **Behavioural mutants against** `cs-chaos` killed 3 of 6. The survivors were skipped verification, the missing ownership check and the leaked card number. That suite is about faults, not about who is asking.
 
 Each suite looked fine on its own. Together they killed all six behavioural mutants. Without mutation testing, the gap in each would have stayed invisible, because every test in both suites was green.
 

@@ -87,7 +87,7 @@ Both weaker versions failed on the same four scenarios: timeout after commit, pa
 
 ## The recovery rate has a narrow meaning
 
-The recovery rate counts only conclusive executions whose faults fired. An execution that ended in an error counts as *errored after a fault* when any of its faults fired, and as *not fired* when none did. This mattered in practice: when the platform was connected to a separate LangGraph agent, a chaos run whose first fault ended the execution first reported 0 faults fired out of 18. That was the platform being wrong, and it was fixed.
+The recovery rate counts only conclusive executions whose faults fired. An execution that ended in an error counts as "errored after a fault" when any of its faults fired, and as "not fired" when none did. This mattered in practice: when the platform was connected to a separate LangGraph agent, a chaos run whose first fault ended the execution first reported 0 faults fired out of 18. That was the platform being wrong, and it was fixed.
 
 The interval is over repeated executions of the same scenarios, which are not independent. It says how stable the agent was on these faults, not how it will do on others. Policies can gate a release on `recovery_rate` like any other quality metric.
 

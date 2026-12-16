@@ -92,7 +92,7 @@ One finding from the measurement is worth knowing on its own: on macOS, `os.fsyn
 ## What receipts do not prove
 
 - **Order and trajectory stay self-reported.** Receipts raise checks about whether and how often a tool was called. Checks that also read the agent's own events, such as the order of calls, do not change.
-- **`enforced` and key custody are declarations.** The platform shows whether a backend refuses calls without the gateway's token, and where the signing key is kept, as the operator states them. It cannot check either.
+- `enforced` **and key custody are declarations.** The platform shows whether a backend refuses calls without the gateway's token, and where the signing key is kept, as the operator states them. It cannot check either.
 - **The gateway is in the operator's trust boundary.** The strongest receipt is signed by the service that received the call. A backend that signs its own results raises the calls it signed to `verified`; without that, a receipt proves what the gateway saw, not what the backend did.
 - **Session state lives in memory.** A restart forgets rate-limit counters and session facts, and two gateway processes behind one load balancer would count separately. One process per agent deployment.
 
