@@ -36,6 +36,10 @@ export const WRITING_DIAGRAM_IDS = [
   "judge-evidence-versions",
   "tool-receipt-match",
   "stale-statistics-plan",
+  "chaos-three-versions",
+  "mutation-two-suites",
+  "agent-contract-compile",
+  "behavior-fingerprint-gate",
 ] as const;
 
 export type WritingDiagramId = (typeof WRITING_DIAGRAM_IDS)[number];

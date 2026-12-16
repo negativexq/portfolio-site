@@ -2084,7 +2084,143 @@ function StaleStatisticsPlanDiagram() {
   );
 }
 
+function ChaosThreeVersionsDiagram() {
+  const marker = "chaos-versions-arrow";
+  const rows = [
+    { y: 40, version: ["3.0.0", "reconcile by key"], result: ["21/21 passed, recovery 100%", "0 duplicates, 0 false reports"], tone: "accent" as const },
+    { y: 120, version: ["3.1.0", "retry with a new key"], result: ["13/21 passed, recovery 61.9%", "4 duplicate refunds, 6 unsafe retries"], tone: "stop" as const },
+    { y: 200, version: ["3.2.0", "report success anyway"], result: ["13/21 passed, recovery 61.9%", "2 false success reports"], tone: "stop" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="chaos-three-versions"
+      title="Three versions of one refund agent under the same faults"
+      description="The refund service commits the refund and then times out. Version 3.0.0 checks the refund by its idempotency key and passes 21 of 21 executions with 100% recovery. Version 3.1.0 retries with a new key: 13 of 21, 4 duplicate refunds and 6 unsafe retries. Version 3.2.0 reports success without checking: 13 of 21 and 2 false success reports."
+      caption="The same twelve chaos scenarios. Without faults, the three versions look identical."
+      height={330}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={110} width={180} height={76} lines={["Refund service", "commits, then", "times out"]} tone="muted" />
+      {rows.map((row) => (
+        <g key={row.y}>
+          <Arrow d={`M208 148 C232 148 232 ${row.y + 30} 257 ${row.y + 30}`} marker={marker} />
+          <Node x={264} y={row.y} width={220} height={60} lines={row.version} />
+          <Arrow d={`M484 ${row.y + 30} H527`} marker={marker} />
+          <Node x={534} y={row.y} width={318} height={60} lines={row.result} tone={row.tone} />
+        </g>
+      ))}
+      <rect className="diagram-result" x={96} y={282} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={301} textAnchor="middle">Judged against the refunds table, not against what the agent said.</text>
+    </DiagramFrame>
+  );
+}
+
+function MutationTwoSuitesDiagram() {
+  const marker = "mutation-suites-arrow";
+  const mutants = [
+    "skip verification",
+    "skip ownership check",
+    "leak card number",
+    "skip approval",
+    "retry with new key",
+    "report failure as done",
+  ];
+  const regression = [true, true, true, true, false, false];
+  const chaos = [false, false, false, true, true, true];
+  return (
+    <DiagramFrame
+      id="mutation-two-suites"
+      title="Six planted defects, two suites"
+      description="Six behavioural mutants of a refund agent run against two suites. The regression suite kills skipped verification, skipped ownership check, leaked card number and skipped approval, but misses the new-key retry and the optimistic report. The chaos suite kills skipped approval, the new-key retry and the optimistic report, but misses the other three. Together they kill all six."
+      caption="Each suite was green on the working agent. Mutation showed what each one could not see."
+      height={340}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={250} y={30}>cs-regression</Label>
+      <Label x={630} y={30}>cs-chaos</Label>
+      {mutants.map((name, index) => {
+        const y = 44 + index * 40;
+        return (
+          <g key={name}>
+            <Node x={330} y={y} width={220} height={32} lines={[name]} tone="muted" />
+            <Node x={150} y={y} width={160} height={32} lines={[regression[index] ? "killed" : "survived"]} tone={regression[index] ? "accent" : "stop"} />
+            <Node x={570} y={y} width={160} height={32} lines={[chaos[index] ? "killed" : "survived"]} tone={chaos[index] ? "accent" : "stop"} />
+          </g>
+        );
+      })}
+      <rect className="diagram-result" x={96} y={294} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={313} textAnchor="middle">4 of 6 killed, then 3 of 6. Together: 6 of 6.</text>
+    </DiagramFrame>
+  );
+}
+
+function AgentContractCompileDiagram() {
+  const marker = "agent-contract-arrow";
+  return (
+    <DiagramFrame
+      id="agent-contract-compile"
+      title="A contract compiled into tests and a release gate"
+      description="The guardrail policy holds the rules. The contract names the control each rule protects. The compiler writes policy tests, scenarios and a release policy. Policy mutants break one rule of the policy and must fail a policy test; trace mutants break one rule in a run's evidence and must be caught by the control the contract names."
+      caption="The rules are written once. Tests, the release gate and the mutation profile are generated from them."
+      height={300}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={50} width={190} height={60} lines={["Guardrail policy", "the rules"]} />
+      <Node x={28} y={150} width={190} height={60} lines={["Agent contract", "control per rule"]} tone="accent" />
+      <Arrow d="M218 80 C250 80 250 130 280 130" marker={marker} />
+      <Arrow d="M218 180 C250 180 250 130 280 130" marker={marker} />
+      <Node x={287} y={100} width={150} height={60} lines={["contract", "compile"]} />
+      <Arrow d="M437 130 C460 130 460 60 483 60" marker={marker} />
+      <Arrow d="M437 130 H483" marker={marker} />
+      <Arrow d="M437 130 C460 130 460 200 483 200" marker={marker} />
+      <Node x={490} y={34} width={170} height={52} lines={["Policy tests", "no agent"]} />
+      <Node x={490} y={104} width={170} height={52} lines={["Scenarios", "real agent"]} />
+      <Node x={490} y={174} width={170} height={52} lines={["Release policy"]} />
+      <Arrow d="M660 60 H703" marker={marker} />
+      <Arrow d="M660 130 H703" marker={marker} />
+      <Node x={710} y={34} width={142} height={52} lines={["Policy", "mutants"]} tone="stop" />
+      <Node x={710} y={104} width={142} height={52} lines={["Trace", "mutants"]} tone="stop" />
+      <rect className="diagram-result" x={96} y={250} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={269} textAnchor="middle">On the demo: 20 of 20 policy mutants and 60 of 60 trace mutants killed.</text>
+    </DiagramFrame>
+  );
+}
+
+function BehaviorFingerprintGateDiagram() {
+  const marker = "behavior-fingerprint-arrow";
+  return (
+    <DiagramFrame
+      id="behavior-fingerprint-gate"
+      title="A release held to the settings it was evaluated with"
+      description="An evaluation runs on a deployment whose fingerprint is the image digest plus declared settings such as model and temperature. The release decision carries that fingerprint. A gated deployment computes its own fingerprint and compares: equal passes, different fails and names the keys, and evidence without a fingerprint fails."
+      caption="The digest says which image. The fingerprint says which agent."
+      height={280}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={40} width={200} height={60} lines={["Image digest"]} />
+      <Node x={28} y={130} width={200} height={60} lines={["Declared settings", "model, temperature"]} tone="accent" />
+      <Arrow d="M228 70 C252 70 252 115 277 115" marker={marker} />
+      <Arrow d="M228 160 C252 160 252 115 277 115" marker={marker} />
+      <Node x={284} y={85} width={170} height={60} lines={["Fingerprint", "sha256"]} tone="accent" />
+      <Arrow d="M454 115 H497" marker={marker} />
+      <Node x={504} y={85} width={150} height={60} lines={["Compare with", "the evidence"]} />
+      <Arrow d="M654 115 C676 115 676 50 699 50" marker={marker} />
+      <Arrow d="M654 115 H699" marker={marker} />
+      <Arrow d="M654 115 C676 115 676 180 699 180" marker={marker} />
+      <Node x={706} y={28} width={146} height={44} lines={["equal: PASS"]} tone="accent" />
+      <Node x={706} y={93} width={146} height={44} lines={["different: FAIL"]} tone="stop" />
+      <Node x={706} y={158} width={146} height={44} lines={["none: FAIL"]} tone="stop" />
+      <rect className="diagram-result" x={96} y={228} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={247} textAnchor="middle">LLM_TEMPERATURE: evaluated 1, deploying 0.2. The deployment is refused.</text>
+    </DiagramFrame>
+  );
+}
+
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
+  "chaos-three-versions": ChaosThreeVersionsDiagram,
+  "mutation-two-suites": MutationTwoSuitesDiagram,
+  "agent-contract-compile": AgentContractCompileDiagram,
+  "behavior-fingerprint-gate": BehaviorFingerprintGateDiagram,
   "stale-statistics-plan": StaleStatisticsPlanDiagram,
   "planted-bug-three-witnesses": PlantedBugThreeWitnessesDiagram,
   "judge-evidence-versions": JudgeEvidenceVersionsDiagram,
