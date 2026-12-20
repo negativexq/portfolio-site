@@ -625,103 +625,48 @@ function ConfirmationLifecycleDiagram() {
 
 function UnknownWriteOutcomeDiagram() {
   const marker = "unknown-write-arrow";
+  const rows = [
+    {
+      y: 150,
+      lines: [["Retry with a new key"], ["Looks like a", "new refund request"], ["Two refunds"]],
+      tone: "stop" as const,
+    },
+    {
+      y: 236,
+      lines: [["Look up the same key"], ["Committed receipt found"], ["Return the first refund"]],
+      tone: "accent" as const,
+    },
+    {
+      y: 322,
+      lines: [["No receipt, outcome", "still uncertain"], ["Keep UNKNOWN,", "no automatic replay"], ["Reconcile; retry only", "after current checks"]],
+      tone: "muted" as const,
+    },
+  ];
   return (
-    <>
-      <style>{".article-content:has(#unknown-write-outcome-title) { min-width: 0; }"}</style>
     <DiagramFrame
       id="unknown-write-outcome"
       title="Recovering from an unknown write outcome"
-      description="A confirmed action carries a stable identity into a local PostgreSQL write. A timeout leaves the commit outcome unknown. An explicit reconciliation procedure uses the same scoped identity and committed receipt; this is a recovery contract, not an automated worker. A missing receipt does not rule out in-flight writes or stale reads. Return a matching prior result, wait for pending work, reject a conflicting payload, or retain UNKNOWN and reconcile later. A controlled retry requires authoritative evidence of no effect and current authorization, policy, confirmation and business-state checks. Local receipts do not establish external payment effects."
-      caption="Recovery contract, not an automated reconciliation worker. Stable identity correlates attempts. Committed evidence establishes the local effect; unresolved outcomes remain uncertain."
-      height={700}
+      description="A refund request with an idempotency key reaches PostgreSQL, the commit succeeds, and the connection drops, so the caller sees a timeout. Retrying with a new key looks like a new refund request and can create a second refund. Looking up the same key finds the committed receipt and returns the first refund. When no receipt settles it, the outcome stays UNKNOWN with no automatic replay, and a retry waits for reconciliation and current authorization, policy, confirmation and business-state checks."
+      caption="A timeout is what the caller observed, not what the database committed. Only the same key can tell the two apart."
+      height={430}
     >
       <ArrowMarker id={marker} />
-
-      <Label x={28} y={30} anchor="start">AN EXCEPTION IS NOT A TRANSACTION RESULT</Label>
-      <Node x={28} y={52} width={196} height={72} lines={["Confirmed action", "stable action_id"]} tone="accent" />
-      <Node x={272} y={52} width={176} height={72} lines={["Execution attempt"]} />
-      <Node
-        x={496}
-        y={52}
-        width={176}
-        height={72}
-        lines={["PostgreSQL", "the commit may", "already have happened"]}
-        tone="accent"
-      />
-      <Arrow d="M224 88 H267" marker={marker} />
-      <Arrow d="M448 88 H491" marker={marker} />
-
-      <Arrow d="M360 124 V154" marker={marker} />
-      <Arrow d="M153 154 H722" marker={marker} />
-      <Arrow d="M153 154 V174" marker={marker} />
-      <Arrow d="M435 154 V174" marker={marker} />
-      <Arrow d="M722 154 V174" marker={marker} />
-      <Node x={28} y={180} width={250} height={72} lines={["commit acknowledged", "local effect + receipt"]} />
-      <Node
-        x={310}
-        y={180}
-        width={250}
-        height={72}
-        lines={["proven no effect", "retry requires", "current checks"]}
-      />
-      <Node
-        x={592}
-        y={180}
-        width={260}
-        height={72}
-        lines={["timeout / connection lost", "UNKNOWN outcome"]}
-        tone="muted"
-      />
-
-      <Label x={28} y={272} anchor="start">RECOVERING FROM AN UNKNOWN OUTCOME</Label>
-      <Arrow d="M722 252 V288" marker={marker} />
-      <Arrow d="M178 288 H722" marker={marker} />
-      <Arrow d="M178 288 V306" marker={marker} dashed />
-      <Arrow d="M616 288 V306" marker={marker} />
-      <Node
-        x={28}
-        y={312}
-        width={300}
-        height={76}
-        lines={["blind retry with a new identity", "indistinguishable from", "a new refund request"]}
-        tone="stop"
-      />
-      <Node
-        x={380}
-        y={312}
-        width={472}
-        height={76}
-        lines={["explicit reconciliation procedure", "same identity, receipt + database constraints"]}
-        tone="accent"
-      />
-      <path className="diagram-failure-mark" d="M173 396 l10 10 m0 -10 l-10 10" />
-      <Label x={178} y={422}>risk of a second effect</Label>
-
-      <Arrow d="M616 388 V410 H500 V428" marker={marker} />
-      <Node
-        x={310}
-        y={434}
-        width={380}
-        height={80}
-        lines={["revalidation", "actor, scope, target, policy", "confirmation binding, live state"]}
-        tone="accent"
-      />
-
-      <Arrow d="M500 514 V540" marker={marker} />
-      <Arrow d="M158 540 H722" marker={marker} />
-      <Arrow d="M158 540 V558" marker={marker} />
-      <Arrow d="M440 540 V558" marker={marker} />
-      <Arrow d="M722 540 V558" marker={marker} />
-      <Node x={28} y={564} width={260} height={70} lines={["matching committed receipt", "return the prior result"]} tone="accent" />
-      <Node x={310} y={564} width={260} height={70} lines={["proven no effect + checks", "consider controlled retry"]} tone="accent" />
-      <Node x={592} y={564} width={260} height={70} lines={["pending / UNKNOWN / conflict", "wait / reconcile / reject"]} tone="muted" />
-
-      <rect className="diagram-result" x={196} y={658} width={488} height={22} rx="6" />
-      <text className="diagram-result-text" x={440} y={674} textAnchor="middle">
-        Collapsing these into one retry path hides the risk.
-      </text>
+      <Node x={28} y={36} width={200} height={62} lines={["Refund request,", "idempotency key"]} />
+      <Arrow d="M228 67 H281" marker={marker} />
+      <Node x={288} y={36} width={250} height={62} lines={["PostgreSQL commits", "refund + receipt"]} tone="accent" />
+      <Arrow d="M538 67 H591" marker={marker} />
+      <Node x={598} y={36} width={254} height={62} lines={["Connection drops:", "the caller sees a timeout"]} tone="muted" />
+      <Label x={28} y={132} anchor="start">WHAT THE AGENT DOES NEXT</Label>
+      {rows.map((row) => (
+        <g key={row.y}>
+          <Node x={28} y={row.y} width={200} height={62} lines={row.lines[0]} tone={row.tone} />
+          <Arrow d={`M228 ${row.y + 31} H281`} marker={marker} />
+          <Node x={288} y={row.y} width={250} height={62} lines={row.lines[1]} tone={row.tone} />
+          <Arrow d={`M538 ${row.y + 31} H591`} marker={marker} />
+          <Node x={598} y={row.y} width={254} height={62} lines={row.lines[2]} tone={row.tone} />
+        </g>
+      ))}
     </DiagramFrame>
-    </>
   );
 }
 
