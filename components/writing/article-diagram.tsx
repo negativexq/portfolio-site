@@ -2084,6 +2084,88 @@ function StaleStatisticsPlanDiagram() {
   );
 }
 
+function StatisticsLeftoverShareDiagram() {
+  const marker = "stats-leftover-arrow";
+  const listed = [150, 132, 118, 104, 92, 80, 66, 46];
+  let x = 28;
+  const segments = listed.map((width) => {
+    const segment = { x, width };
+    x += width;
+    return segment;
+  });
+  return (
+    <DiagramFrame
+      id="statistics-leftover-share"
+      title="How PostgreSQL estimates a campaign it has never seen"
+      description="Illustration, not to scale. The column statistics list the most common campaign ids and the share of rows each one holds. When the listed campaigns hold nearly every row, only a thin share is left over for all the values the list does not name. A new campaign is estimated from that sliver: a few rows, while it really has 12,192 deliveries. On a few rows a nested loop looks cheapest."
+      caption="Illustration, not to scale: the listed campaigns hold nearly every row, so a campaign the statistics have never seen is estimated from the sliver left over."
+      height={300}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={30} anchor="start">MOST COMMON CAMPAIGN IDS IN THE STATISTICS, BY SHARE OF ROWS</Label>
+      {segments.map((segment) => (
+        <rect key={segment.x} className="diagram-node" x={segment.x} y={44} width={segment.width - 4} height={44} rx="4" />
+      ))}
+      <rect className="diagram-node diagram-node--stop" x={x} y={44} width={852 - x} height={44} rx="4" />
+      <Label x={28} y={110} anchor="start">LISTED CAMPAIGNS: NEARLY EVERY ROW</Label>
+      <path className="diagram-arrow diagram-arrow--dashed" d={`M${x + (852 - x) / 2} 92 V118`} />
+      <Label x={852} y={134} anchor="end">LEFT OVER FOR EVERY CAMPAIGN NOT LISTED</Label>
+
+      <Node x={28} y={170} width={200} height={62} lines={["New campaign,", "not in the list"]} tone="muted" />
+      <Arrow d="M228 201 H281" marker={marker} />
+      <Node x={288} y={170} width={250} height={62} lines={["Estimate from the sliver:", "a few rows"]} tone="stop" />
+      <Arrow d="M538 201 H591" marker={marker} />
+      <Node x={598} y={170} width={254} height={62} lines={["Nested loop looks cheapest", "for 12,192 real deliveries"]} tone="stop" />
+      <rect className="diagram-result" x={96} y={254} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={273} textAnchor="middle">The planner is not wrong about the statistics. The statistics are older than the campaign.</text>
+    </DiagramFrame>
+  );
+}
+
+function SoakBeforeAfterDiagram() {
+  const rows = [
+    { label: ["Report right after", "a campaign"], before: 47, beforeText: "31–47 s", after: 0.32, afterText: "0.13–0.32 s" },
+    { label: ["API p95,", "20 clients"], before: 4280, beforeText: "4.28 s", after: 19.6, afterText: "19.6 and 17.1 ms" },
+    { label: ["PostgreSQL CPU,", "first 15 minutes"], before: 722, beforeText: "722%", after: 112, afterText: "112% and 109%" },
+    { label: ["API requests", "per second"], before: 19, beforeText: "19", after: 185, afterText: "183 and 185" },
+  ];
+  const barX = 232;
+  const barMax = 470;
+  return (
+    <DiagramFrame
+      id="soak-before-after"
+      title="The long soak against two soaks of the fixed build"
+      description="Same campaigns, faults and clients. The report right after a campaign took 31 to 47 seconds in the long soak and 0.13 to 0.32 seconds on the fixed build. API p95 with 20 clients fell from 4.28 seconds to 19.6 and 17.1 milliseconds. PostgreSQL CPU over the first 15 minutes fell from 722% to 112% and 109%. API requests per second rose from 19 to 183 and 185."
+      caption="Bars are to scale within each row. Lower is better in the first three rows, higher in the last."
+      height={372}
+    >
+      <rect className="diagram-node diagram-node--stop" x={barX} y={22} width={14} height={10} rx="2" />
+      <Label x={barX + 22} y={31} anchor="start">LONG SOAK</Label>
+      <rect className="diagram-node diagram-node--accent" x={barX + 120} y={22} width={14} height={10} rx="2" />
+      <Label x={barX + 142} y={31} anchor="start">FIXED BUILD</Label>
+      {rows.map((row, index) => {
+        const y = 54 + index * 78;
+        const scale = barMax / Math.max(row.before, row.after);
+        const beforeWidth = Math.max(row.before * scale, 3);
+        const afterWidth = Math.max(row.after * scale, 3);
+        return (
+          <g key={row.beforeText}>
+            <text className="diagram-node-text" x={28} y={y + 22} textAnchor="start">
+              {row.label.map((line, lineIndex) => (
+                <tspan x={28} dy={lineIndex === 0 ? 0 : 17} key={line}>{line}</tspan>
+              ))}
+            </text>
+            <rect className="diagram-node diagram-node--stop" x={barX} y={y} width={beforeWidth} height={24} rx="3" />
+            <text className="diagram-node-text" x={barX + beforeWidth + 10} y={y + 16} textAnchor="start">{row.beforeText}</text>
+            <rect className="diagram-node diagram-node--accent" x={barX} y={y + 30} width={afterWidth} height={24} rx="3" />
+            <text className="diagram-node-text" x={barX + afterWidth + 10} y={y + 46} textAnchor="start">{row.afterText}</text>
+          </g>
+        );
+      })}
+    </DiagramFrame>
+  );
+}
+
 function ChaosThreeVersionsDiagram() {
   const marker = "chaos-versions-arrow";
   const rows = [
@@ -2222,6 +2304,8 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "agent-contract-compile": AgentContractCompileDiagram,
   "behavior-fingerprint-gate": BehaviorFingerprintGateDiagram,
   "stale-statistics-plan": StaleStatisticsPlanDiagram,
+  "statistics-leftover-share": StatisticsLeftoverShareDiagram,
+  "soak-before-after": SoakBeforeAfterDiagram,
   "planted-bug-three-witnesses": PlantedBugThreeWitnessesDiagram,
   "judge-evidence-versions": JudgeEvidenceVersionsDiagram,
   "tool-receipt-match": ToolReceiptMatchDiagram,

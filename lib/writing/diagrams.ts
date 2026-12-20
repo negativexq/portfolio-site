@@ -36,6 +36,8 @@ export const WRITING_DIAGRAM_IDS = [
   "judge-evidence-versions",
   "tool-receipt-match",
   "stale-statistics-plan",
+  "statistics-leftover-share",
+  "soak-before-after",
   "chaos-three-versions",
   "mutation-two-suites",
   "agent-contract-compile",
