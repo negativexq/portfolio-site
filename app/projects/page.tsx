@@ -10,7 +10,7 @@ import { flagshipProjects, projects, supportingProjects } from "@/data/projects"
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Selected AI platform, agent systems, RAG, data and distributed systems engineering projects.",
+  description: "Public projects with code: an agent release gate, a customer service agent, a ModelOps control plane, cited RAG, governed text-to-SQL and Kubernetes RCA.",
   alternates: { canonical: "/projects" },
 };
 

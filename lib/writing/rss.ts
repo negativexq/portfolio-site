@@ -1,7 +1,7 @@
 import type { WritingArticleSummary } from "./types.ts";
 
 export const WRITING_DESCRIPTION =
-  "Notes on production AI, distributed systems, ML infrastructure, reliability, and performance.";
+  "Engineering notes on production AI agents, guardrails, retrieval, PostgreSQL and Kafka: what failed, how it was tested, and the code behind each fix.";
 
 function escapeXml(value: string) {
   return value

@@ -12,7 +12,7 @@ import { personId } from "@/lib/seo/person";
 
 export const metadata: Metadata = {
   title: "Experience",
-  description: "Production AI/ML, data platform and Generative AI engineering experience.",
+  description: "Three years as AI & MLOps Engineer at Fibabanka: 10 production ML models, 5 production LLM workflows and private LLM serving on the bank's own GPUs.",
   alternates: { canonical: "/experience" },
 };
 
