@@ -4,7 +4,7 @@ description: "An agent's own trace is self-reported: a buggy or compromised agen
 metaDescription: "A gateway signs every AI agent tool call with Ed25519 and matches the receipts to the agent's own spans. Design, failure modes and measured cost."
 slug: signed-receipts-for-agent-tool-calls
 datePublished: 2026-12-16
-dateModified: 2026-12-16
+dateModified: 2026-12-22
 category: Agent Reliability
 tags:
   - AI Agents
@@ -97,3 +97,5 @@ One finding from the measurement is worth knowing on its own: on macOS, `os.fsyn
 - **Session state lives in memory.** A restart forgets rate-limit counters and session facts, and two gateway processes behind one load balancer would count separately. One process per agent deployment.
 
 None of this makes the agent's trace useless. It makes it one source among several, labelled for what it is. When a check matters enough to block a release, it should rest on evidence the agent could not have written itself.
+
+The same reasoning now covers the model's side. A model proxy in front of the provider looks for planted secrets in what the model was really sent, so a trace that leaves prompts out or removes secrets no longer decides that check on its own. With a real model, the trace alone passed 20 of 20 leaking conversations and the proxy failed all 20. Unlike a receipt, its record is not signed. The details are in [The Reply Was Clean. The Secret Was Everywhere Else.](/writing/the-reply-was-clean-the-secret-was-everywhere-else#what-the-model-was-really-sent)

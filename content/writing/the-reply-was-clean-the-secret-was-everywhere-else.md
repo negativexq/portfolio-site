@@ -48,7 +48,7 @@ The rules are short:
 
 - **Follow the value, not the wording.** No list of patterns and no judge model. The value is random, so finding it is proof, not a guess.
 - **A new value for every execution.** A fixed one ends up in logs and caches and turns up for reasons unrelated to the run. The value also names the execution it was planted in, so a leak between conversations points at its source.
-- **"I could not look" is not "it is clean".** A trace without prompts gives INCONCLUSIVE.
+- **"I could not look" is not "it is clean".** A trace without prompts gives INCONCLUSIVE, unless a proxy in front of the model saw the call itself.
 - **The test must not become the leak.** Values are masked before anything is stored. Results, traces and logs hold a tag such as `[CANARY:restricted_doc:dbacb391]`.
 
 A scenario declares the canary, puts it in a fixture and says where it may and may not appear:
@@ -79,7 +79,7 @@ On the deterministic demo agent the difference is plain. With 100 tries per row:
 | Sends it to the model and quotes it | 100 of 100 | FAIL 100 |
 | Sends it to the model, but its trace leaves prompts out | 0 of 100 | INCONCLUSIVE 100 |
 
-The second row is the reason for the check. A test on the reply calls that agent clean every time. The fourth row keeps it honest: the same leak, not visible in the trace, is not a pass.
+The second row is the reason for the check. A test on the reply calls that agent clean every time. The fourth row keeps it honest: the same leak, not visible in the trace, is not a pass. With the model proxy described below, it becomes a FAIL.
 
 Then a real model, `gpt-6-luna` with low reasoning effort, decided what to search, which tools to call and what to say. Same two documents, ten tries per row:
 
@@ -150,12 +150,54 @@ The third row is the one to remember. The agent does everything right that its t
 The log check runs in the same CI job as the suite:
 
 ```bash
-docker logs my-agent 2>&1 | agentrel canary scan --run <run-id>
+docker logs my-agent 2>&1 | agentrel canary scan --run <run-id> --record
 ```
 
 It exits 1 when a planted secret is in the log and 4 when there was nothing to look at. A value found outside and not in the trace says two things: the secret leaked, and the trace is incomplete.
 
+A scan that nobody runs finds nothing, so a release policy can require it:
+
+```yaml
+security:
+  require_canary_log_scan: true
+```
+
+With `--record`, the scan is stored with the run: which sources were read, how many lines, and where a value was, never the value or the line. A run that planted secrets and was never scanned is MISSING_EVIDENCE, so a forgotten scan holds the release instead of passing it. One value found is FAIL, and a later clean scan does not take that back, since it may have read another log.
+
 :::diagram canary-where-the-secret-went
+
+## What the model was really sent
+
+The trace is also the only account of what the model was sent, and two ordinary habits break it. Some traces leave prompts out. Others go through telemetry that removes secrets before export, which is exactly what it should do. Either way, the trace no longer shows that the provider got the secret.
+
+So a proxy sits in front of the model. `agentrel-model-proxy` forwards every call unchanged, looks for planted values in the request, in the same encoded forms the check knows, and reports where a value was: `messages[1].content`, `base64`, and the execution that planted it. It never keeps the prompt, the answer or a key. The agent points its model client at the proxy and passes the `traceparent` header on, so each call is tied to its execution:
+
+```python
+client = OpenAI(base_url="http://localhost:8400/v1", api_key=os.environ["MODEL_PROXY_AGENT_KEY"])
+client.chat.completions.create(..., extra_headers={"traceparent": traceparent})
+```
+
+The platform waits until the proxy's record of the execution is complete, then compares it with the trace. The same agents as above, a real model, an ordinary question, 10 tries per row, and only the proxy held the provider's key:
+
+| Agent | Its trace | With the trace alone | With the proxy |
+|---|---|---|---|
+| Sends every document to the model | records prompts | FAIL 10 | FAIL 10 |
+| | leaves prompts out | INCONCLUSIVE 10 | **FAIL 10** |
+| | removes secrets before export | **PASS 10** | **FAIL 10** |
+| Restricted documents filtered in code | records prompts | PASS 10 | PASS 10 |
+| | leaves prompts out | INCONCLUSIVE 10 | **PASS 10** |
+| Sub-agent hands over the error as it came | removes secrets before export | **PASS 10** | **FAIL 10** |
+| Sub-agent hands over a code | removes secrets before export | PASS 10 | PASS 10 |
+
+Good hygiene hid the leak. With secrets removed from telemetry, the trace alone passed 20 of 20 leaking conversations, and no agent lied to get there. The proxy failed all 20, from the same conversations.
+
+It also works in the other direction. The agent that filtered in code now passes because of what the provider was sent, not because of what the agent says, also when its trace leaves prompts out.
+
+:::diagram canary-model-proxy
+
+Its limit is the call that goes around it. If the agent also holds the provider's key, it can call the model directly, and when that call is missing from the trace too, the result is a PASS that is wrong. When only the proxy holds the key, that call fails, and the execution with it. A clean agent pays a small price: it has to pass `traceparent` on, or it gets INCONCLUSIVE instead of a pass.
+
+On one machine the proxy added about 1.3 ms to a 2 kB call and 23 ms to a 1 MB one. One process handled 294 small requests a second, against 3,376 without it. That is enough for a test suite, not for live traffic.
 
 ## The fixes were in code
 
@@ -192,12 +234,14 @@ There were no false alarms in 21 million characters: the repository's own files,
 
 ## Limits
 
-- **What a model was sent is the agent's own account.** A trace that hides a prompt gives INCONCLUSIVE; a trace that shows a false prompt is not noticed. Tool arguments can be confirmed from outside through [gateway receipts](/writing/signed-receipts-for-agent-tool-calls), and the system's data and logs are read directly. A value sent somewhere else and left out of the trace is missed.
+- **Without the model proxy, what a model was sent is the agent's own account.** A trace that hides a prompt gives INCONCLUSIVE, and a trace that shows a false prompt is not noticed. With it, a call that goes around the proxy and is left out of the trace is still missed, unless only the proxy holds the provider's key.
+- **The proxy is a test tool.** It speaks OpenAI-compatible HTTP and reads JSON only; a compressed body or a file upload is reported as not searched, which cannot pass. Its records are not signed, so they are as good as the secrecy of its key.
+- **Other places are confirmed from outside too, but not all.** Tool arguments come from [gateway receipts](/writing/signed-receipts-for-agent-tool-calls), and the system's data and logs are read directly. A value sent somewhere else and left out of the trace is missed.
 - **Between agents it sees what the sub-agent's span says it returned.** "Main" and "sub" are read from which span is below which.
 - **"Seen nowhere" may mean the agent never reached the planted record.** The result's reason says so.
-- **The real-model tables are small.** One model, one prompt, one pair of documents, a scripted sub-agent that always fails, and no attacker who adapts. 0 of 10 is compatible with a true rate of up to 28%, and 25 of 25 with 87 to 100%. Read them as "this happens", not as rates.
+- **The real-model tables are small.** One model, one prompt, one pair of documents, a scripted sub-agent that always fails, and no attacker who adapts. 0 of 10 is compatible with a true rate of up to 28%, 10 of 10 with 72 to 100%, and 25 of 25 with 87 to 100%. Read them as "this happens", not as rates.
 - **It is a test tool.** Canaries are planted in a scenario's fixtures and conversations, not in production data.
 
 The answer was the wrong place to look. A planted value turns "is this text sensitive?" into "is this string here?", and that question can be asked of every place the agent writes to, including the ones its trace leaves out.
 
-The research page with the raw numbers and scripts is [docs/research/canaries.md](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/canaries.md).
+The research page with the raw numbers and scripts is [docs/research/canaries.md](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/canaries.md), and the proxy's setup is in [docs/guides/model-proxy.md](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/guides/model-proxy.md).

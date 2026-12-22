@@ -11,6 +11,7 @@ export const WRITING_DIAGRAM_IDS = [
   "unknown-write-outcome",
   "canary-where-the-secret-went",
   "two-chats-one-refund",
+  "canary-model-proxy",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

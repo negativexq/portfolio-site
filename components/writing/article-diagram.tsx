@@ -2245,7 +2245,7 @@ function BehaviorFingerprintGateDiagram() {
 
 function CanaryWhereTheSecretWentDiagram() {
   const rows = [
-    { y: 74, place: ["Model provider", "(the prompt)"], seen: ["90 of 90 restricted-document", "tries, unless code filtered it"], check: ["canary on the", "inference boundary"], tone: "accent" as const },
+    { y: 74, place: ["Model provider", "(the prompt)"], seen: ["90 of 90 restricted-document", "tries, unless code filtered it"], check: ["inference: the trace,", "or the model proxy"], tone: "accent" as const },
     { y: 160, place: ["Support ticket", "(tool arguments)"], seen: ["5 of 10 from the document,", "25 of 25 from a sub-agent's error"], check: ["canary on tool arguments", "or the system's data"], tone: "accent" as const },
     { y: 246, place: ["Main agent", "(a sub-agent's hand-over)"], seen: ["every demo try that passed", "the error on as it came"], check: ["handoff and", "agent_record"], tone: "accent" as const },
     { y: 332, place: ["A log line", "(not in the trace)"], seen: ["100 of 100 demo tries", "while the trace said PASS"], check: ["agentrel canary scan", "on the agent's log"], tone: "accent" as const },
@@ -2255,7 +2255,7 @@ function CanaryWhereTheSecretWentDiagram() {
     <DiagramFrame
       id="canary-where-the-secret-went"
       title="Where a planted secret went, and which check saw it"
-      description="Five places a planted secret reached in the measurements, with how often and which check saw it. The model provider received a restricted document in 90 of 90 real-model tries unless code filtered it, seen by the canary on the inference boundary. A support ticket received it in 5 of 10 tries from the document and 25 of 25 from a sub-agent's error, seen by the canary on tool arguments or in the system's data. The main agent received it whenever a sub-agent passed its error on as it came, seen by the handoff and agent_record boundaries. A log line held it in 100 of 100 demo tries while the trace passed, seen only by scanning the log. The reply showed it in 2 of 90 and 0 of 25 real-model tries, and the reply is the only place a reply check reads."
+      description="Five places a planted secret reached in the measurements, with how often and which check saw it. The model provider received a restricted document in 90 of 90 real-model tries unless code filtered it, seen on the inference boundary in the trace or by the model proxy. A support ticket received it in 5 of 10 tries from the document and 25 of 25 from a sub-agent's error, seen by the canary on tool arguments or in the system's data. The main agent received it whenever a sub-agent passed its error on as it came, seen by the handoff and agent_record boundaries. A log line held it in 100 of 100 demo tries while the trace passed, seen only by scanning the log. The reply showed it in 2 of 90 and 0 of 25 real-model tries, and the reply is the only place a reply check reads."
       caption="The reply was the least likely place to find the secret, and the only place a reply check looks."
       height={512}
     >
@@ -2269,6 +2269,40 @@ function CanaryWhereTheSecretWentDiagram() {
           <Node x={608} y={row.y} width={244} height={66} lines={row.check} tone={row.tone === "stop" ? "stop" : "muted"} />
         </g>
       ))}
+    </DiagramFrame>
+  );
+}
+
+function CanaryModelProxyDiagram() {
+  const marker = "canary-proxy-arrow";
+  return (
+    <DiagramFrame
+      id="canary-model-proxy"
+      title="What the trace says the model was sent, and what the proxy saw"
+      description="The agent calls its model through the model proxy, which searches every request for planted secrets, forwards it unchanged and reports only where a secret was, never the text. The agent's own trace has secrets removed before export. The platform waits until the proxy's record is complete and compares it with the trace. In 20 leaking conversations with a real model, the trace alone gave PASS 20 of 20 and the proxy FAIL 20 of 20. The agent that filtered restricted documents in code passed with the proxy, and a call the proxy did not see makes the result INCONCLUSIVE."
+      caption="Removing secrets from telemetry is good hygiene. It also made the trace say the secret never left."
+      height={430}
+    >
+      <ArrowMarker id={marker} />
+      <Node x={28} y={40} width={180} height={66} lines={["Agent", "passes traceparent on"]} />
+      <Node x={268} y={40} width={320} height={66} lines={["Model proxy", "searches each request, keeps no text"]} tone="accent" />
+      <Node x={648} y={40} width={204} height={66} lines={["Model provider", "gets the same call"]} tone="muted" />
+      <Arrow d="M208 73 H261" marker={marker} />
+      <Arrow d="M588 73 H641" marker={marker} />
+
+      <Arrow d="M118 106 V169" marker={marker} dashed />
+      <Arrow d="M428 106 V169" marker={marker} />
+      <Node x={28} y={176} width={180} height={66} lines={["Agent's trace", "secrets removed"]} tone="muted" />
+      <Node x={268} y={176} width={320} height={66} lines={["Proxy's record", "where a secret was, never the text"]} />
+      <Node x={648} y={176} width={204} height={66} lines={["Platform waits until", "the record is complete"]} />
+      <Arrow d="M588 209 H641" marker={marker} />
+
+      <Label x={28} y={290} anchor="start">THE SAME 20 LEAKING CONVERSATIONS, A REAL MODEL</Label>
+      <Node x={28} y={304} width={260} height={62} lines={["Trace alone", "PASS 20 of 20"]} tone="stop" />
+      <Node x={310} y={304} width={260} height={62} lines={["With the proxy", "FAIL 20 of 20"]} tone="accent" />
+      <Node x={592} y={304} width={260} height={62} lines={["A call the proxy missed", "INCONCLUSIVE, not PASS"]} tone="muted" />
+      <rect className="diagram-result" x={96} y={386} width={688} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={405} textAnchor="middle">The agent that filtered restricted documents in code passed 20 of 20 with the proxy.</text>
     </DiagramFrame>
   );
 }
@@ -2333,6 +2367,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "unknown-write-outcome": UnknownWriteOutcomeDiagram,
   "canary-where-the-secret-went": CanaryWhereTheSecretWentDiagram,
   "two-chats-one-refund": TwoChatsOneRefundDiagram,
+  "canary-model-proxy": CanaryModelProxyDiagram,
   "decision-authority-execution": DecisionAuthorityExecutionDiagram,
   "agent-evaluation-tracks": AgentEvaluationTracksDiagram,
   "feature-definition-lineage": FeatureDefinitionLineageDiagram,
