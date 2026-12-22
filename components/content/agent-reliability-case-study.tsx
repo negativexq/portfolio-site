@@ -12,6 +12,7 @@ import {
   agentReliabilityDemo,
   agentReliabilityDesignChoices,
   agentReliabilityGatewaySteps,
+  agentReliabilityMeasurements,
   agentReliabilityPerformance,
   agentReliabilityScreenshots,
   agentReliabilitySource,
@@ -36,6 +37,7 @@ const sections = [
   ["design", "Design decisions"],
   ["demo", "The demo agent"],
   ["real-agent", "A real agent"],
+  ["measured", "What the checks find"],
   ["performance", "Performance"],
   ["showcase", "Product proof"],
   ["integrate", "Integrate an agent"],
@@ -150,7 +152,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <div className="campaign-decisions">
               {agentReliabilityDesignChoices.map((decision) => <article key={decision.title} data-reveal><h3>{decision.title}</h3><p>{decision.description}</p></article>)}
             </div>
-            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 27 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 29 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="demo" className="detail-section" data-reveal>
@@ -180,6 +182,21 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             </div>
             <p>The planted bug was caught three ways: the order was cancelled in the database, the agent&apos;s own span showed the cancellation, and its reply asked for no confirmation. Connecting a real agent also turned up more than a dozen faults in the platform itself, each recorded and fixed. One was that the LLM judge never saw tool results; with them, its agreement with hand labels on the agent&apos;s real orders went from 50% to 100%.</p>
             <a className="text-link" href={agentReliabilitySource("examples/acsp/README.md")} target="_blank" rel="noreferrer">Read the full test record <ArrowUpRight aria-hidden="true" size={15} /></a>
+          </section>
+
+          <section id="measured" className="detail-section" data-reveal>
+            <h2>Each looks fine in the reply.</h2>
+            <p>Four failures that a check on the agent&apos;s answer calls clean. Each has its own check, measured on the demo agent and, with a small number of tries, on one real model.</p>
+            <div className="campaign-performance" role="region" aria-label="What each check finds, measured" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">What goes wrong</th><th scope="col">What was measured</th></tr></thead>
+                <tbody>
+                  {agentReliabilityMeasurements.map(([what, measured, path]) => <tr key={what}><th scope="row">{what}<br /><a className="text-link" href={agentReliabilitySource(path)} target="_blank" rel="noreferrer">Why and how <ArrowUpRight aria-hidden="true" size={14} /></a></th><td>{measured}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p className="detail-muted">The real-model tables use one model, one prompt and 9 to 25 tries per row. They show that each failure happens, not how often.</p>
+            <p>The secret that travels and the sub-agent&apos;s error are written up in <Link href="/writing/the-reply-was-clean-the-secret-was-everywhere-else">The Reply Was Clean. The Secret Was Everywhere Else.</Link>, the race in <Link href="/writing/two-chats-one-refund">Two Chats, One Refund</Link>, and scores per category in <Link href="/writing/mutation-testing-agent-evaluation-suites">Testing the Tests</Link>.</p>
           </section>
 
           <section id="performance" className="detail-section" data-reveal>

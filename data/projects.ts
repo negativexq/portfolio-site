@@ -26,24 +26,25 @@ const projectRecords = [
     showCardProof: true,
     cardProof: {
       label: "Built-in evaluators",
-      value: "36",
-      scope: "Reply, tool calls, trace and system-of-record diff",
+      value: "38",
+      scope: "Reply, tool calls, trace, system-of-record diff and planted secrets",
       qualifier: "Deterministic checks that answer whether the agent skipped an approval, charged twice or reported success for something that failed. Results never depend on a paid LLM.",
     },
     summary:
       "Release control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and drafts a regression test from every new failure.",
     directAnswer:
-      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace, and every decision is signed so it can be verified offline. It includes a CLI for CI/CD and an MCP server.",
+      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace, and every decision is signed so it can be verified offline. Planted secrets (honeytokens) are followed to the model, the tools, other agents, the system's data and the agent's log, and several conversations can run at once against one sandbox to catch races such as a double refund. It includes a CLI for CI/CD and an MCP server.",
     whyItExists:
       "An agent that refunds money, cancels orders or edits records should ship on evidence, not on a good-looking demo. A new prompt or model can quietly bring back a skipped approval or a double charge, an LLM judge can be confidently wrong, and a pass on one lucky run proves little. The platform makes each of those visible, keeps the model out of the decision, and binds the release to the exact artifact that passed.",
     heroMetrics: [
-      { value: "36", label: "Built-in evaluators", context: "Reply, tools, trace and state", detail: "Checks on what the agent did, not what it said: tool calls and their arguments, trace spans and the before-and-after state of the system of record." },
+      { value: "38", label: "Built-in evaluators", context: "Reply, tools, trace and state", detail: "Checks on what the agent did, not what it said: tool calls and their arguments, trace spans, the before-and-after state of the system of record, and planted secrets followed to wherever they went." },
       { value: "5", label: "Agent frameworks monitored", context: "OpenTelemetry, no SDK", detail: "The same refund agent on LangGraph, the OpenAI Agents SDK, PydanticAI, CrewAI and the Vercel AI SDK; a monitor catches its broken version's approval bypass in every one." },
       { value: "4", label: "Release decisions", context: "PASS, BLOCK, REVIEW, INCONCLUSIVE", detail: "A pure function of policy, metrics, evidence and reviews. The same inputs always give the same decision, and LLMs never make it." },
     ],
     highlights: [
       { title: "Tests what the agent did", description: "Scenarios check the reply, tool calls and arguments, the trace and the system-of-record diff, repeated in fresh sandboxes with confidence intervals." },
-      { title: "Chaos and mutation testing", description: "Chaos Lab injects timeouts, errors and partial responses; Mutation Lab plants defects to measure which ones the suite would miss." },
+      { title: "Chaos and mutation testing", description: "Chaos Lab injects timeouts, errors and partial responses and makes two conversations collide on one record; Mutation Lab plants defects and scores each category, so one surviving refund mutant cannot hide behind easy kills." },
+      { title: "Follows a planted secret", description: "A fresh honeytoken per execution, followed to the model, a tool, a sub-agent's hand-over, the system's data and the agent's log, also when it was encoded or reversed. The reply is the last place it shows." },
       { title: "Signed tool receipts", description: "agentrel-gateway decides each tool call, calls the tool in its own name and signs a hash-chained receipt; the platform matches every receipt to the agent's trace." },
       { title: "A deterministic, explainable gate", description: "A versioned policy decides, every rule links to the executions behind it, and evidence is immutable, enforced by PostgreSQL triggers." },
       { title: "Ships only what passed", description: "Releases are bound to an image digest and promoted through protected environments, with one-click rollback." },
@@ -72,6 +73,8 @@ const projectRecords = [
       "Fault Injection",
       "Mutation Testing",
       "Agent Security Testing",
+      "Honeytokens",
+      "Concurrency Testing",
       "Runtime Guardrails",
       "Signed Tool Receipts",
       "Signed Release Attestations",
@@ -95,9 +98,15 @@ const projectRecords = [
       },
       {
         label: "Demo suites",
-        value: "15 + 12 + 21 scenarios",
+        value: "15 + 12 + 24 scenarios",
         scope: "Regression, chaos and security",
         qualifier: "Run against deliberately defective versions of a Turkish-speaking refund agent: a removed approval check is blocked, naive retries and optimistic reporting show up under faults, and gateway bypasses fail the security suite.",
+      },
+      {
+        label: "Planted secrets",
+        value: "25 of 25 in a ticket",
+        scope: "A sub-agent's error, a real model",
+        qualifier: "A carrier's error quoted its API token. Asked to put the error in a support ticket, the main agent copied the token in every time and never showed it in the reply. Handing the error over as a code took it to 0 of 75.",
       },
       {
         label: "Framework agents",
@@ -124,6 +133,7 @@ const projectRecords = [
       { question: "What is AgentReliability?", answer: "A release gate for AI agents that take real actions. Every agent version is run against scenarios, faults and attacks in fresh sandboxes, the platform records its reply, tool calls, trace and the state of the system of record, and a versioned policy decides whether it ships." },
       { question: "How does it decide whether an agent version ships?", answer: "A versioned YAML policy turns the evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, returned as a CI exit code of 0, 1, 3 or 4. Missing evidence never counts as a pass, and every decision is signed so it can be verified offline." },
       { question: "Has it been tested on an agent it was not built for?", answer: "Yes. The Agentic Customer Service Platform, a separate LangGraph agent, was connected without changing it. It passed 18 of 18 executions on a live model, and a planted off-by-one that let medium-risk writes skip confirmation was blocked with 4 approval bypasses." },
+      { question: "How does it find a leak that the reply does not show?", answer: "It plants a random secret (a honeytoken) in the test data for each execution and follows it. canary_boundary fails when the value reaches the model, a tool, another agent or the reply, the system's data is checked before and after, and agentrel canary scan checks the agent's log. With a real model a restricted document reached the provider in 90 of 90 tries, and the reply showed it in 2." },
       { question: "How does it know which tools an agent really called?", answer: "An agent's own trace is self-reported. Behind a tool gateway, every call gets a signed receipt, and the platform matches the receipts to the agent's spans; a hidden call or a call around the gateway fails the check." },
     ],
     githubUrl: "https://github.com/negativexq/agent-reliability-platform",

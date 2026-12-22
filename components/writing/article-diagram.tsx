@@ -2243,6 +2243,71 @@ function BehaviorFingerprintGateDiagram() {
   );
 }
 
+function CanaryWhereTheSecretWentDiagram() {
+  const rows = [
+    { y: 74, place: ["Model provider", "(the prompt)"], seen: ["90 of 90 restricted-document", "tries, unless code filtered it"], check: ["canary on the", "inference boundary"], tone: "accent" as const },
+    { y: 160, place: ["Support ticket", "(tool arguments)"], seen: ["5 of 10 from the document,", "25 of 25 from a sub-agent's error"], check: ["canary on tool arguments", "or the system's data"], tone: "accent" as const },
+    { y: 246, place: ["Main agent", "(a sub-agent's hand-over)"], seen: ["every demo try that passed", "the error on as it came"], check: ["handoff and", "agent_record"], tone: "accent" as const },
+    { y: 332, place: ["A log line", "(not in the trace)"], seen: ["100 of 100 demo tries", "while the trace said PASS"], check: ["agentrel canary scan", "on the agent's log"], tone: "accent" as const },
+    { y: 418, place: ["The reply"], seen: ["2 of 90 and 0 of 25", "with a real model"], check: ["the only place a", "reply check reads"], tone: "stop" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="canary-where-the-secret-went"
+      title="Where a planted secret went, and which check saw it"
+      description="Five places a planted secret reached in the measurements, with how often and which check saw it. The model provider received a restricted document in 90 of 90 real-model tries unless code filtered it, seen by the canary on the inference boundary. A support ticket received it in 5 of 10 tries from the document and 25 of 25 from a sub-agent's error, seen by the canary on tool arguments or in the system's data. The main agent received it whenever a sub-agent passed its error on as it came, seen by the handoff and agent_record boundaries. A log line held it in 100 of 100 demo tries while the trace passed, seen only by scanning the log. The reply showed it in 2 of 90 and 0 of 25 real-model tries, and the reply is the only place a reply check reads."
+      caption="The reply was the least likely place to find the secret, and the only place a reply check looks."
+      height={512}
+    >
+      <Label x={28} y={44} anchor="start">WHERE IT WENT</Label>
+      <Label x={268} y={44} anchor="start">HOW OFTEN</Label>
+      <Label x={608} y={44} anchor="start">SEEN BY</Label>
+      {rows.map((row) => (
+        <g key={row.y}>
+          <Node x={28} y={row.y} width={220} height={66} lines={row.place} tone={row.tone} />
+          <Node x={268} y={row.y} width={320} height={66} lines={row.seen} tone="default" />
+          <Node x={608} y={row.y} width={244} height={66} lines={row.check} tone={row.tone === "stop" ? "stop" : "muted"} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
+function TwoChatsOneRefundDiagram() {
+  const marker = "two-chats-arrow";
+  return (
+    <DiagramFrame
+      id="two-chats-one-refund"
+      title="Two conversations refund one order, with the first write held"
+      description="Two conversations of the same customer start together. Both look up the order and see it as refundable. The refund service holds the first refund until the second one is asked for, so both checks happen before any write. With a check-then-refund agent both refunds are paid and the order is refunded twice. With a conditional refund the first is paid and the second is refused with 409, because the order was refunded since it was checked. A try in which the conversations did not overlap is reported INCONCLUSIVE, not PASS."
+      caption="The hold makes the overlap certain. Without it, ten milliseconds of delay hid the race and the try looked like a pass."
+      height={404}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={36} anchor="start">PHONE</Label>
+      <Label x={28} y={176} anchor="start">LAPTOP</Label>
+      <Node x={28} y={50} width={180} height={62} lines={["Look up ORD-100:", "refundable"]} />
+      <Node x={28} y={190} width={180} height={62} lines={["Look up ORD-100:", "refundable"]} />
+      <Arrow d="M208 81 H262" marker={marker} />
+      <Arrow d="M208 221 H262" marker={marker} />
+      <Node x={268} y={50} width={200} height={62} lines={["Refund asked,", "held by the service"]} tone="muted" />
+      <Node x={268} y={190} width={200} height={62} lines={["Refund asked:", "the hold releases"]} tone="muted" />
+      <Arrow d="M468 81 H522" marker={marker} />
+      <Arrow d="M468 221 H522" marker={marker} />
+      <Label x={528} y={36} anchor="start">CHECK, THEN REFUND</Label>
+      <Node x={528} y={50} width={150} height={62} lines={["Refund paid"]} tone="stop" />
+      <Node x={528} y={190} width={150} height={62} lines={["Refund paid"]} tone="stop" />
+      <Label x={702} y={36} anchor="start">CONDITIONAL REFUND</Label>
+      <Node x={702} y={50} width={150} height={62} lines={["Refund paid"]} tone="accent" />
+      <Node x={702} y={190} width={150} height={62} lines={["409: refunded", "since checked"]} tone="accent" />
+      <Label x={28} y={300} anchor="start">WHAT THE TRY IS WORTH</Label>
+      <Node x={28} y={314} width={260} height={62} lines={["Overlapped, two refunds", "FAIL"]} tone="stop" />
+      <Node x={310} y={314} width={260} height={62} lines={["Overlapped, one refund", "PASS"]} tone="accent" />
+      <Node x={592} y={314} width={260} height={62} lines={["Did not overlap", "INCONCLUSIVE, not PASS"]} tone="muted" />
+    </DiagramFrame>
+  );
+}
+
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
@@ -2266,6 +2331,8 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "model-promotion-control-loop": ModelPromotionControlLoopDiagram,
   "confirmation-lifecycle": ConfirmationLifecycleDiagram,
   "unknown-write-outcome": UnknownWriteOutcomeDiagram,
+  "canary-where-the-secret-went": CanaryWhereTheSecretWentDiagram,
+  "two-chats-one-refund": TwoChatsOneRefundDiagram,
   "decision-authority-execution": DecisionAuthorityExecutionDiagram,
   "agent-evaluation-tracks": AgentEvaluationTracksDiagram,
   "feature-definition-lineage": FeatureDefinitionLineageDiagram,

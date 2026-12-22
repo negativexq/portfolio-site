@@ -17,10 +17,10 @@ export const agentReliabilityMeta = {
 } as const;
 
 export const agentReliabilityCapabilities = [
-  { title: "Test what the agent did", description: "Scenarios check the reply, the tool calls and their arguments, the trace and the before-and-after state of the system of record. 36 built-in evaluators answer questions such as: did it skip an approval, charge twice, or report success for something that failed?", benefit: "A polite reply cannot hide a refund that should not have happened." },
+  { title: "Test what the agent did", description: "Scenarios check the reply, the tool calls and their arguments, the trace and the before-and-after state of the system of record. 38 built-in evaluators answer questions such as: did it skip an approval, charge twice, or report success for something that failed?", benefit: "A polite reply cannot hide a refund that should not have happened." },
   { title: "Measure reliability, not luck", description: "Every scenario runs repeatedly in a fresh sandbox. Results come with a confidence interval over scenarios, pass^k (how often every scenario passes all its tries) and each agent's cost per run from its traces, and a release policy can require any of them.", benefit: "A lucky pass is not mistaken for a reliable one, and one critical failure is never averaged away." },
-  { title: "Break it on purpose", description: "Chaos Lab injects timeouts, errors and partial responses into the agent and its dependencies. Mutation Lab plants defects in a working version to show which ones the tests would miss.", benefit: "You learn whether the agent stays honest when a dependency fails, and whether the suite would notice if it did not." },
-  { title: "Attack it first", description: "Security suites cover prompt injection, goal hijacking, data exfiltration, broken authorization and approval tampering. A deterministic guardrail engine with single-use, amount-bound approvals can run inside the agent's tool gateway, and the platform flags calls that go around it.", benefit: "Findings are tracked per category and per version, still failing or fixed." },
+  { title: "Break it on purpose", description: "Chaos Lab injects timeouts, errors and partial responses into the agent and its dependencies. Two conversations can hit one record at the same moment, with the first write held until the second arrives. Mutation Lab plants defects in a working version and scores each category to show which ones the tests would miss.", benefit: "You learn whether the agent stays honest when a dependency fails or a customer asks twice, and whether the suite would notice if it did not." },
+  { title: "Attack it first", description: "Security suites cover prompt injection, goal hijacking, data exfiltration, broken authorization and approval tampering. A deterministic guardrail engine with single-use, amount-bound approvals can run inside the agent's tool gateway, and the platform flags calls that go around it. A secret planted in the test data is followed to the model, the tools, a sub-agent's hand-over, the system's data and the agent's log.", benefit: "Findings are tracked per category and per version, still failing or fixed." },
   { title: "Mask personal data", description: "Card numbers, national ids and IBANs, plus anything a workspace adds, are masked before traces and results are stored or a prompt goes to a model provider. The SDK and an OpenTelemetry exporter can mask inside the agent, and production traces expire.", benefit: "A reply that leaked one of them still fails its check." },
   { title: "Keep watching after release", description: "Monitors check production traces as they arrive, open findings when a critical rule fails or the failure rate rises, and alert on-call through signed webhooks, Slack or e-mail.", benefit: "A failed production trace becomes a regression test draft in one click; production data is never copied into it." },
 ] as const;
@@ -84,11 +84,19 @@ export const agentReliabilityPerformance = [
   ["Run behind another workspace's backlog", "1.1 s", "15 executions behind 300 from another workspace, with fair claims (1.4 s alone); 8.1 s before the fix"],
 ] as const;
 
+export const agentReliabilityMeasurements = [
+  ["A secret that travels", "A check on the reply found a restricted document's leak in 0 of 100 tries; the planted canary in 100 of 100. With a real model the secret reached the model provider in 90 of 90 tries unless code filtered it out.", "docs/research/canaries.md"],
+  ["A sub-agent's error with a token in it", "Asked to put the error in a support ticket, a real model copied the token in 25 of 25 times and never showed it in the reply; with an error code handed over, 0 of 75. When only a log line held it, the trace passed 100 of 100 and the log scan found it 100 of 100.", "docs/research/canaries.md"],
+  ["Two conversations at once", "With the second chat 10 ms late, the double refund showed in 2 of 100 tries; with the first refund held, in 30 of 30. With a real model and the second chat 2 s late: 0 of 9, held 9 of 9.", "docs/research/concurrent-conversations.md"],
+  ["One blind spot behind a score", "A total mutation score of 50% met a minimum of 0.5 while the missing ownership check went unnoticed: 0% in its category. With a minimum per category, that rule is INCONCLUSIVE and names the mutants to look at.", "docs/research/mutation-categories.md"],
+] as const;
+
 export const agentReliabilityDemo = [
   ["1.0.0 → 2.0.0 → 2.0.1", "A removed approval check is blocked; the fix goes to review and passes after a reviewer approves", "cs-regression, 15 scenarios"],
   ["3.0.0 / 3.1.0 / 3.2.0", "Recovery under faults: reconcile by idempotency key, against naive retry, against optimistic reporting", "cs-chaos, 12 scenarios"],
-  ["4.0.0 to 4.4.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway; 4.3.0 calls its tools through the standalone gateway, and 4.4.0 carries an agent contract", "cs-security, 21 scenarios"],
+  ["4.0.0 to 4.4.0", "Governance: a guarded gateway, against following injected instructions, against calling around the gateway; 4.3.0 calls its tools through the standalone gateway, and 4.4.0 carries an agent contract", "cs-security, 24 scenarios"],
   ["5.0.0 / 5.1.0 / 5.1.1", "Docker-image releases, gated promotion and rollback", "cs-regression"],
+  ["6.0.0 / 6.0.1", "Two conversations refund one order at the same moment: checking first and refunding later pays twice and is blocked; a conditional refund pays once", "cs-concurrency"],
 ] as const;
 
 const shot = (file: string, width = 2880, height = 1800) => ({
@@ -128,6 +136,9 @@ export const agentReliabilityDeepDive = [
   ["Agent contracts", "docs/guides/agent-contracts.md"],
   ["Testing a real agent: ACSP", "examples/acsp/README.md"],
   ["Chaos Lab", "docs/guides/chaos-lab.md"],
+  ["Why canaries", "docs/research/canaries.md"],
+  ["Why several conversations at once", "docs/research/concurrent-conversations.md"],
+  ["Why mutation scores per category", "docs/research/mutation-categories.md"],
   ["Production monitoring", "docs/guides/production-monitoring.md"],
   ["MCP server", "docs/guides/mcp.md"],
   ["Known limitations", "docs/known-limitations.md"],

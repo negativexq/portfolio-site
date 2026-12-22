@@ -9,6 +9,8 @@ export const WRITING_DIAGRAM_IDS = [
   "model-promotion-control-loop",
   "confirmation-lifecycle",
   "unknown-write-outcome",
+  "canary-where-the-secret-went",
+  "two-chats-one-refund",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

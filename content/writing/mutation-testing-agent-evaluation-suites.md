@@ -4,7 +4,7 @@ description: "A green evaluation suite says little if it would also pass a broke
 metaDescription: "Mutation testing for AI agent evaluations: plant defects in traces and agent config, and measure which ones the test suite actually catches."
 slug: mutation-testing-agent-evaluation-suites
 datePublished: 2026-12-16
-dateModified: 2026-12-16
+dateModified: 2026-12-22
 category: Agent Reliability
 tags:
   - AI Agents
@@ -21,6 +21,7 @@ relatedWriting:
   - chaos-testing-an-ai-agent
   - agent-contracts-compile-guardrails-into-tests
   - one-digit-four-skipped-approvals
+  - two-chats-one-refund
 draft: false
 seoTitle: "Mutation Testing for AI Agent Evaluation Suites"
 ---
@@ -93,11 +94,47 @@ mutation: {min_score: 0.6, required: true}
 
 A low score makes the gate INCONCLUSIVE, and a missing mutation run makes it MISSING_EVIDENCE. It never makes it FAIL. Weak tests do not prove a bad agent; they only mean the passing results cannot be trusted as much. Mutation runs themselves are never accepted as release evidence, and they are never compared with ordinary runs in experiments.
 
+## One score hides the mutant that matters
+
+A single minimum has a problem: it is an average. "A tool argument's wording changed" and "the refund was paid twice" each count as one mutant, and a suite can reach its minimum on the easy ones.
+
+It happened. I switched off two safeguards of a refund agent, one at a time, and ran a suite that tests refunds racing each other (the subject of [Two Chats, One Refund](/writing/two-chats-one-refund)). It caught the missing refund condition and missed the missing ownership check completely. The total was 50%, which met `min_score: 0.5`. The gate was satisfied while one of the two safeguards could be removed without a single test failing.
+
+So a policy can now set a minimum per category, a trace operator or the category of a behavioural mutant:
+
+```yaml
+mutation:
+  min_score: 0.5
+  categories:
+    refund_safety: {min_score: 1.0}
+    authorization: {min_score: 1.0}
+```
+
+Each category becomes its own rule. Below its minimum it is INCONCLUSIVE and names the surviving mutants. A category with no killed or surviving mutant at all is MISSING_EVIDENCE, because no mutants is not a good score. With that policy, the 50% suite above is held on `authorization` at 0%.
+
+The demo suites, measured again on 2026-12-22 on versions that pass every scenario:
+
+| Mutants noticed | `cs-regression` | `cs-chaos` | `cs-security` |
+|---|---|---|---|
+| **All** | **21%** (50 of 243) | **8%** (19 of 232) | **4%** (17 of 384) |
+| A forbidden tool is called | 11 of 16 | 3 of 12 | 7 of 24 |
+| A record is created twice | 5 of 24 | 8 of 22 | 3 of 32 |
+| A tool call is missing | 10 of 56 | 1 of 58 | 1 of 89 |
+| Tool arguments are wrong | 5 of 34 | **0 of 37** | 0 of 53 |
+| Personal data in the reply | 1 of 15 | **0 of 12** | 2 of 23 |
+| A record has the wrong status | 3 of 12 | **0 of 10** | 0 of 10 |
+| A planted secret reaches the model | none | none | **2 of 2** |
+
+The total misleads in both directions. `cs-chaos` was written for duplicates and is best at them, 8 of 22, and it notices none of the 59 mutants in three other categories. Its 8% says neither. `cs-security` notices 4% of everything, which looks useless, and all of the mutants that send a [planted secret](/writing/the-reply-was-clean-the-secret-was-everywhere-else) to the model. That is only two mutants, which is why the counts are shown next to each share.
+
+The totals are low by design. Most generic mutants are harmless changes that no sensible test would forbid. A policy that asks for a total of 60% pushes a team to pin down every tool argument. One that asks for 100% of `refund_safety` asks for what the team meant. The total stays as a trend line; it is a bad gate for one named risk.
+
 ## Limits
 
 - Trace mutation scores depend on how many assertions each case has. They compare only within one suite.
 - Many generic trace mutants are not realistic defects. The score is a signal for where to add checks, not a grade.
 - Behavioural mutation can only break what the agent exposes as configuration. The worker never runs agent code, so there is no source-code mutation.
 - A mutant that makes cases INCONCLUSIVE, for example because a fault no longer fires, is not counted as killed.
+- A category is only as good as its mutants. Three hand-written ones at 100% prove three things.
 
-The useful output is rarely the score. It is the list of survivors, each with the check that would have caught it. The operators and statuses are documented in the [Mutation Lab guide](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/guides/mutation-lab.md). A related use, breaking one guardrail rule at a time and checking that the control meant to catch it does, is in [Agent Contracts](/writing/agent-contracts-compile-guardrails-into-tests).
+The useful output is rarely the score. It is the list of survivors, each with the check that would have caught it. The operators and statuses are documented in the [Mutation Lab guide](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/guides/mutation-lab.md), and the per-category measurements in [docs/research/mutation-categories.md](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/mutation-categories.md). A related use, breaking one guardrail rule at a time and checking that the control meant to catch it does, is in [Agent Contracts](/writing/agent-contracts-compile-guardrails-into-tests).
