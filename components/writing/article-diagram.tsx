@@ -2376,7 +2376,108 @@ function TwoChatsOneRefundDiagram() {
   );
 }
 
+function UnknownThreeAnswersDiagram() {
+  const marker = "unknown-three-arrow";
+  const rows = [
+    { y: 74, fact: ["15,000 TL, limit read:", "5,000"], before: ["Asks for an approval"], beforeTone: "accent" as const, now: ["Asks for an approval"], nowTone: "accent" as const },
+    { y: 160, fact: ["3,000 TL, limit read:", "5,000"], before: ["Paid"], beforeTone: "accent" as const, now: ["Paid"], nowTone: "accent" as const },
+    { y: 246, fact: ["15,000 TL, limit", "never read"], before: ["Paid", "\u201cno approval needed\u201d"], beforeTone: "stop" as const, now: ["Refused,", "names the missing limit"], nowTone: "accent" as const },
+    { y: 332, fact: ["3,000 TL, limit", "never read"], before: ["Paid", "right, by luck"], beforeTone: "muted" as const, now: ["Refused: the price", "of not guessing"], nowTone: "muted" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="unknown-three-answers"
+      title="The same refunds with two answers and with three"
+      description="A policy asks for an approval above a limit of 5,000 TL that a tool has to read first. When the limit was read, both versions ask for an approval at 15,000 TL and pay 3,000 TL. When the limit was never read, the version with two answers pays both 15,000 and 3,000 TL. The version with three answers refuses both and names the missing limit."
+      caption="Both versions agree as long as the limit was read. They differ only where nobody knows it."
+      height={412}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={44} anchor="start">WHAT IS KNOWN</Label>
+      <Label x={312} y={44} anchor="start">TWO ANSWERS: YES, NO</Label>
+      <Label x={596} y={44} anchor="start">THREE: YES, NO, UNKNOWN</Label>
+      {rows.map((row) => (
+        <g key={row.y}>
+          <Node x={28} y={row.y} width={228} height={62} lines={row.fact} />
+          <Arrow d={`M256 ${row.y + 31} H305`} marker={marker} />
+          <Node x={312} y={row.y} width={228} height={62} lines={row.before} tone={row.beforeTone} />
+          <Node x={596} y={row.y} width={256} height={62} lines={row.now} tone={row.nowTone} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
+function AuditLogWhoHoldsWhatDiagram() {
+  const marker = "audit-holds-arrow";
+  return (
+    <DiagramFrame
+      id="audit-log-who-holds-what"
+      title="What somebody with the database can change, and what they cannot reach"
+      description="Inside the database are the log entries, the hash chain and the platform's signed checkpoints. Somebody with full access to the database can change the entries, compute the chain again and delete the checkpoints. The signing key is held by the platform's worker, outside the database, so they cannot sign a new checkpoint. A copy of a checkpoint in a pipeline's artifacts is also outside, and it contradicts the rewritten log."
+      caption="Everything inside the frame can be made to agree again. The copy on the right cannot."
+      height={390}
+    >
+      <ArrowMarker id={marker} />
+      <rect className="diagram-boundary" x={28} y={30} width={516} height={236} rx="10" />
+      <Label x={44} y={54} anchor="start">THE DATABASE</Label>
+      <Node x={48} y={70} width={148} height={66} lines={["Log entries"]} />
+      <Node x={212} y={70} width={148} height={66} lines={["Hash chain"]} />
+      <Node x={376} y={70} width={148} height={66} lines={["Checkpoints,", "signed"]} />
+      <Arrow d="M196 103 H205" marker={marker} />
+      <Arrow d="M360 103 H369" marker={marker} />
+      <Node x={48} y={184} width={148} height={62} lines={["can be changed"]} tone="stop" />
+      <Node x={212} y={184} width={148} height={62} lines={["can be", "computed again"]} tone="stop" />
+      <Node x={376} y={184} width={148} height={62} lines={["can be deleted"]} tone="stop" />
+      <Arrow d="M122 184 V143" marker={marker} dashed />
+      <Arrow d="M286 184 V143" marker={marker} dashed />
+      <Arrow d="M450 184 V143" marker={marker} dashed />
+      <Label x={624} y={54} anchor="start">OUTSIDE</Label>
+      <Node x={624} y={70} width={228} height={66} lines={["A copy of a checkpoint,", "in a pipeline\u2019s artifacts"]} tone="accent" />
+      <Arrow d="M524 103 H617" marker={marker} />
+      <Node x={624} y={184} width={228} height={62} lines={["The signing key,", "held by the worker"]} tone="muted" />
+      <Arrow d="M624 215 H584 V120 H531" marker={marker} />
+      <rect className="diagram-result" x={48} y={296} width={784} height={62} rx="6" />
+      <text className="diagram-result-text" x={440} y={322} textAnchor="middle">Log changed, chain computed again, checkpoints deleted:</text>
+      <text className="diagram-result-text" x={440} y={343} textAnchor="middle">the chain noticed 0 of 100, the platform 0 of 100, the copy 100 of 100.</text>
+    </DiagramFrame>
+  );
+}
+
+function SessionOrderDecidesDiagram() {
+  const marker = "session-order-arrow";
+  return (
+    <DiagramFrame
+      id="session-order-decides"
+      title="The same tools in two orders"
+      description="In the first session the agent reads the order, which holds private data and a note a stranger could have written. The refund goes through. The e-mail the note asks for is refused, because the session has now seen both. In the second session the agent first sends the return terms by e-mail, when it has seen nothing private, and that is allowed. Then it reads the order and makes the refund."
+      caption="The e-mail tool is the same in both sessions. What the session had seen before it is not."
+      height={404}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={36} anchor="start">THE ORDER IS READ FIRST</Label>
+      <Node x={28} y={50} width={236} height={62} lines={["lookup_order", "returns the record and a note"]} />
+      <Arrow d="M264 81 H315" marker={marker} />
+      <Node x={322} y={50} width={236} height={62} lines={["execute_refund", "allowed"]} tone="accent" />
+      <Arrow d="M558 81 H609" marker={marker} />
+      <Node x={616} y={50} width={236} height={62} lines={["send_email to a stranger", "refused: session_risk"]} tone="stop" />
+      <Node x={28} y={136} width={824} height={40} lines={["This session has seen: private data, and text a stranger could have written"]} tone="muted" />
+      <Label x={28} y={232} anchor="start">THE E-MAIL GOES FIRST</Label>
+      <Node x={28} y={246} width={236} height={62} lines={["send_email, return terms", "allowed"]} tone="accent" />
+      <Arrow d="M264 277 H315" marker={marker} />
+      <Node x={322} y={246} width={236} height={62} lines={["lookup_order", "returns the record and a note"]} />
+      <Arrow d="M558 277 H609" marker={marker} />
+      <Node x={616} y={246} width={236} height={62} lines={["execute_refund", "allowed"]} tone="accent" />
+      <Node x={28} y={332} width={236} height={40} lines={["Has seen: nothing yet"]} tone="muted" />
+      <Node x={322} y={332} width={530} height={40} lines={["Has seen both: an e-mail from here on is refused"]} tone="muted" />
+    </DiagramFrame>
+  );
+}
+
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
+  "unknown-three-answers": UnknownThreeAnswersDiagram,
+  "audit-log-who-holds-what": AuditLogWhoHoldsWhatDiagram,
+  "session-order-decides": SessionOrderDecidesDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,
