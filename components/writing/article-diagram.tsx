@@ -2474,6 +2474,40 @@ function SessionOrderDecidesDiagram() {
   );
 }
 
+function KeyThatCannotSignDiagram() {
+  const marker = "key-sign-arrow";
+  return (
+    <DiagramFrame
+      id="key-that-cannot-sign"
+      title="Who can approve a release with an API key"
+      description="Before, one admin created a release and approved it with an API key made in the reviewer's name. The check saw two different names and the release passed. Now a key made without a choice is refused when it tries to approve, while a reviewer who is signed in, or who made a full key for themselves, can approve."
+      caption="The old check compared names. The new one asks first whether a key may sign at all."
+      height={430}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={36} anchor="start">BEFORE</Label>
+      <Node x={28} y={101} width={236} height={62} lines={["One admin", "with two keys"]} />
+      <Node x={322} y={50} width={236} height={62} lines={["Creates the release", "recorded as: admin"]} />
+      <Node x={322} y={152} width={236} height={62} lines={["Approves the release", "recorded as: reviewer"]} tone="stop" />
+      <Arrow d="M264 121 H293 V81 H315" marker={marker} />
+      <Arrow d="M264 143 H293 V183 H315" marker={marker} />
+      <Node x={616} y={101} width={236} height={62} lines={["Two different names:", "PASS"]} tone="stop" />
+      <Arrow d="M558 81 H587 V121 H609" marker={marker} />
+      <Arrow d="M558 183 H587 V143 H609" marker={marker} />
+      <Label x={28} y={264} anchor="start">NOW</Label>
+      <Node x={28} y={278} width={236} height={54} lines={["A key made", "without a choice"]} />
+      <Node x={28} y={352} width={236} height={54} lines={["The reviewer, signed in", "or with their own full key"]} tone="accent" />
+      <Node x={322} y={311} width={236} height={62} lines={["Approve the release:", "a person signs for this"]} />
+      <Arrow d="M264 305 H293 V331 H315" marker={marker} />
+      <Arrow d="M264 379 H293 V353 H315" marker={marker} />
+      <Node x={616} y={278} width={236} height={54} lines={["Refused, whatever role", "its owner has"]} tone="stop" />
+      <Node x={616} y={352} width={236} height={54} lines={["Not the creator:", "PASS"]} tone="accent" />
+      <Arrow d="M558 331 H587 V305 H609" marker={marker} />
+      <Arrow d="M558 353 H587 V379 H609" marker={marker} />
+    </DiagramFrame>
+  );
+}
+
 function PinnedToolDescriptionDiagram() {
   const marker = "pinned-tool-arrow";
   return (
@@ -2507,6 +2541,7 @@ function PinnedToolDescriptionDiagram() {
 
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "pinned-tool-description": PinnedToolDescriptionDiagram,
+  "key-that-cannot-sign": KeyThatCannotSignDiagram,
   "unknown-three-answers": UnknownThreeAnswersDiagram,
   "audit-log-who-holds-what": AuditLogWhoHoldsWhatDiagram,
   "session-order-decides": SessionOrderDecidesDiagram,

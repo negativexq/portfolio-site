@@ -45,6 +45,7 @@ export const WRITING_DIAGRAM_IDS = [
   "stale-statistics-plan",
   "statistics-leftover-share",
   "pinned-tool-description",
+  "key-that-cannot-sign",
   "soak-before-after",
   "chaos-three-versions",
   "mutation-two-suites",
