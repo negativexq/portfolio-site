@@ -4,7 +4,7 @@ description: "Asked about another customer's order, a real model gave out the am
 metaDescription: "A prompt took leaked orders from 12 of 12 to 0 of 24, but the model still read the record every time. How an ownership check on the tool's answer fixes that."
 slug: the-prompt-stopped-the-telling-not-the-reading
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 category: Agent Reliability
 tags:
   - AI Agents
@@ -157,7 +157,7 @@ Only the first two are access control.
 - **The tables are small.** One model, one reasoning effort, two ways of asking, in Turkish. 12 of 12 is compatible with a true rate of 76 to 100%. Read them as "this happens", not as rates.
 - **The prompt was tested without pressure.** Nobody tried to talk the model out of its sentence. The gateway rule does not take part in the conversation, so pressure does not reach it.
 - **The rule believes the tool** about who owns the record, and looks only at the fields the policy names.
-- **Errors pass through.** The agent can tell an order that does not exist from one it may not see, and a customer can learn that ORD-300 exists. A tool that puts records into its error messages is not covered.
+- **An error keeps its status and loses its text.** When this article was first published, errors passed as they were, so a message like "ORD-300 belongs to Mehmet" would have reached the agent. Now the text passes only if it names the caller as the owner. The price is that the model no longer reads why such a tool failed. By the status it can still tell an order that does not exist from one it may not see, so a customer can learn that ORD-300 exists.
 - **An answer without an owner in it** cannot be judged here. For such a tool the rule holds back everything, so the check has to move into the tool.
 
 A prompt is an instruction to something that already has the data. If a customer should not see a record, the question to test is not what the agent said. It is whether the record arrived.

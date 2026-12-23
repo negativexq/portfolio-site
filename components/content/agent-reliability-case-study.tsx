@@ -180,7 +180,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <div className="campaign-decisions">
               {agentReliabilityDesignChoices.map((decision) => <article key={decision.title} data-reveal><h3>{decision.title}</h3><p>{decision.description}</p></article>)}
             </div>
-            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 42 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 44 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="demo" className="detail-section" data-reveal>
@@ -262,7 +262,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <p>Agents built on a framework need no SDK for production monitoring. Turn on their OpenTelemetry instrumentation and point the standard exporter at the platform; it reads the GenAI and OpenInference conventions those frameworks write.</p>
             <pre className="campaign-commands"><code>{"export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:8000/api/v1/otlp\nexport OTEL_EXPORTER_OTLP_HEADERS=\"Authorization=Bearer <telemetry key>\""}</code></pre>
             <p>The same refund agent is built five times, on LangGraph, the OpenAI Agents SDK, PydanticAI, CrewAI and the Vercel AI SDK, each on a local model. A monitor catches the approval bypass of its broken version in every one.</p>
-            <p>The API is also an MCP server. Connect Claude Code or any MCP client and ask why a release was blocked or what a trace did, without leaving the editor. Recorded trace text comes back marked as untrusted.</p>
+            <p>The API is also an MCP server. Connect Claude Code or any MCP client and ask why a release was blocked or what a trace did, without leaving the editor. Recorded trace text comes back marked as untrusted. The server also brings four skills that say how a job is done: investigate a finding, fix a blocked release, write a scenario and connect an agent. A key made for MCP can never approve a release.</p>
             <pre className="campaign-commands"><code>{"claude mcp add --transport http agentreliability http://localhost:8000/api/v1/mcp \\\n  --header \"Authorization: Bearer <api key>\""}</code></pre>
             <a className="text-link" href={agentReliabilitySource("docs/guides/framework-integration.md")} target="_blank" rel="noreferrer">Read the integration guide <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>

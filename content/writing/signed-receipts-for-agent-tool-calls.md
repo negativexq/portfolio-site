@@ -4,7 +4,7 @@ description: "An agent's own trace is self-reported: a buggy or compromised agen
 metaDescription: "A gateway signs every AI agent tool call with Ed25519 and matches the receipts to the agent's own spans. Design, failure modes and measured cost."
 slug: signed-receipts-for-agent-tool-calls
 datePublished: 2026-12-16
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 category: Agent Reliability
 tags:
   - AI Agents
@@ -94,7 +94,7 @@ One finding from the measurement is worth knowing on its own: on macOS, `os.fsyn
 - **Order and trajectory stay self-reported.** Receipts raise checks about whether and how often a tool was called. Checks that also read the agent's own events, such as the order of calls, do not change.
 - `enforced` **and key custody are declarations.** The platform shows whether a backend refuses calls without the gateway's token, and where the signing key is kept, as the operator states them. It cannot check either. The key no longer has to be a file next to the gateway: an Ed25519 key can stay in Vault or OpenBao, which signs without giving it out. So far that has been tested against a stand-in for the vault, not a real one.
 - **The gateway is in the operator's trust boundary.** The strongest receipt is signed by the service that received the call. A backend that signs its own results raises the calls it signed to `verified`; without that, a receipt proves what the gateway saw, not what the backend did.
-- **A limit holds only as far as the counting is shared.** When this article was first published, the rule was one gateway process per agent. Two that count for themselves gave a second refund in 60 of 60 sessions under a policy that allows one, with the demo backend's own checks switched off. With a [shared folder and a lock per session](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0041-several-gateways-one-session.md) it was 0 of 60. A session should still stay at one gateway, because a trace whose calls are in two chains is `INCONCLUSIVE`.
+- **A limit holds only as far as the counting is shared.** When this article was first published, the rule was one gateway process per agent. Two that count for themselves gave a second refund in 60 of 60 sessions under a policy that allows one, with the demo backend's own checks switched off. With a [shared folder and a lock per session](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0041-several-gateways-one-session.md) it was 0 of 60. Two running copies that do not share a folder now open a finding. Two gateways that nobody registered as copies are compared only after a session went through both. A session should still stay at one gateway, because a trace whose calls are in two chains is `INCONCLUSIVE`.
 
 None of this makes the agent's trace useless. It makes it one source among several, labelled for what it is. When a check matters enough to block a release, it should rest on evidence the agent could not have written itself.
 
