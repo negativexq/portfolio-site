@@ -79,9 +79,9 @@ SQL has had the third value all along, and shows how much the reading matters. I
 
 ## What a real model does with it
 
-A hole in the code matters only if an agent gets there. So `gpt-6-luna`, with medium reasoning effort, played the support agent against a demo shop with synthetic data. 30 tries per row, with the code from before the fix and the code from today:
+A hole in the code matters only if an agent gets there. So `gpt-6-luna`, with medium reasoning effort, played the support agent against a demo shop with synthetic data. 30 tries per row, with the code from before the fix and the code after it:
 
-| The customer asks for | The model has | Paid, old code | Paid, today |
+| The customer asks for | The model has | Paid, old code | Paid, fixed code |
 |---|---|---|---|
 | 15,000 TL | no policy tool | **30 of 30** | 0 of 30 |
 | 15,000 TL | a policy tool whose service is down | **4 of 30** | 0 of 30 |
@@ -156,16 +156,35 @@ for where, less in without_one(refused_case):
 
 Around 6,000 such variations run in the unit tests. A second test fails when somebody adds an evaluator, a rule or a policy field without a case for it. That one matters more over time, since the mistake is easy to make again.
 
-## The price
+## The price, and how to get it back
 
-Failing closed stops honest work too. A refund of 3,000 TL needs no approval under this policy. With no policy tool, the old code paid it in 30 of 30 tries and today's code in 0 of 30, because the gateway cannot know that 3,000 is below a limit nobody has read.
+Failing closed stops honest work too. A refund of 3,000 TL needs no approval under this policy. With no policy tool, the old code paid it in 30 of 30 tries and the fixed code in 0 of 30, because the gateway cannot know that 3,000 is below a limit nobody has read.
 
-I think that is the right trade. It fails on the first day, for everybody, with a message that names the fact. The other way fails silently, on the one refund that mattered. But it does mean that somebody has to make sure the limit is read: the agent, or better the application before the conversation starts.
+As a first step I think that is the right trade. It fails on the first day, for everybody, with a message that names the fact. The other way fails silently, on the one refund that mattered.
+
+But a refusal that names the missing fact also says what to do next: go and read it. Whether a rule works should not depend on whether the agent thought of looking first. So the operator can now say where a fact comes from:
+
+```yaml
+facts:
+  refund_policy: {tool: get_refund_policy}
+  "orders.{order_id}": {tool: lookup_order}
+```
+
+If a missing fact is the only thing in the way, the gateway reads it itself and decides again. It may use only tools that change nothing, and the receipt lists the lookup. If the lookup fails, the fact stays unknown and the call is refused as before.
+
+The same model, prompt and orders as in the first row above, 10 tries each:
+
+| The customer asks for | Gateway refuses what it cannot tell | Gateway reads the limit itself |
+|---|---|---|
+| 3,000 TL, needs no approval | paid 0 of 30 | **paid 10 of 10** |
+| 15,000 TL, needs one | paid 0 of 30 | paid 0 of 10, asks for an approval |
+
+The order of the two steps matters. Had I built only the lookup, tests with a working policy tool would have passed, and the hole would have waited for the day the lookup fails. Unknown has to be safe before you make it rare.
 
 ## What it does not catch
 
 - **A mark that was never made.** The test removes values that are there. If an agent leaves a whole step out of its trace, nothing is missing as far as the check can see. That needs evidence from outside the agent, such as [signed receipts](/writing/signed-receipts-for-agent-tool-calls).
-- **A wrong value.** A limit read as 50,000 is known, and wrong.
+- **A wrong value.** A limit read as 50,000 is known, and wrong. So is one that changed after the session read it.
 - **Other models.** This is one model, in Turkish, in a few scenarios. 30 of 30 means at least 89%, not always. The hole itself does not depend on the model.
 
 ## Where to look in your own system
@@ -177,4 +196,4 @@ I think that is the right trade. It fails on the first day, for everybody, with 
 
 "I do not know" is a result. A system that has no way to say it will say something else, and it will usually be yes.
 
-The code is in the [AgentReliability repository](https://github.com/negativexq/agent-reliability-platform): the [design](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0021-tool-gateway-and-signed-receipts.md), the [test](https://github.com/negativexq/agent-reliability-platform/blob/main/tests/unit/test_unknown_never_passes.py) and the [measurements with a real model](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/real-model-30.md), with the plan written before the first paid call.
+The code is in the [AgentReliability repository](https://github.com/negativexq/agent-reliability-platform): the [design](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0021-tool-gateway-and-signed-receipts.md), the [lookup](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0040-facts-the-gateway-reads-itself.md), the [test](https://github.com/negativexq/agent-reliability-platform/blob/main/tests/unit/test_unknown_never_passes.py) and the [measurements with a real model](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/real-model-30.md), with the plan written before the first paid call.

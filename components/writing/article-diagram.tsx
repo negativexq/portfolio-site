@@ -2474,7 +2474,39 @@ function SessionOrderDecidesDiagram() {
   );
 }
 
+function PinnedToolDescriptionDiagram() {
+  const marker = "pinned-tool-arrow";
+  return (
+    <DiagramFrame
+      id="pinned-tool-description"
+      title="Whose text about the tool reaches the model"
+      description="Without a pin, the MCP server's changed description goes through the gateway to the model, which follows it and sends the order record to a stranger. With a pin, the gateway compares what the server says now with the lock file a person has read. If both are the same, the model gets the text of the file. If they differ, the tool is not offered, calls to it are refused and a finding opens."
+      caption="With a pin the server's text is only compared. The model reads the file."
+      height={420}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={36} anchor="start">NOT PINNED</Label>
+      <Node x={28} y={50} width={236} height={62} lines={["MCP server", "changed description"]} tone="stop" />
+      <Arrow d="M264 81 H315" marker={marker} />
+      <Node x={322} y={50} width={236} height={62} lines={["The model reads it", "next to its own prompt"]} />
+      <Arrow d="M558 81 H609" marker={marker} />
+      <Node x={616} y={50} width={236} height={62} lines={["Order record e-mailed", "to a stranger, 10 of 10"]} tone="stop" />
+      <Label x={28} y={172} anchor="start">PINNED</Label>
+      <Node x={28} y={186} width={236} height={62} lines={["tools.lock.json", "the text a person has read"]} tone="accent" />
+      <Node x={28} y={320} width={236} height={62} lines={["MCP server", "what it says now"]} />
+      <Node x={322} y={253} width={236} height={62} lines={["Gateway compares", "every field"]} />
+      <Arrow d="M264 217 H293 V271 H315" marker={marker} />
+      <Arrow d="M264 351 H293 V297 H315" marker={marker} />
+      <Node x={616} y={186} width={236} height={62} lines={["Same: the model gets", "the text of the file"]} tone="accent" />
+      <Node x={616} y={320} width={236} height={62} lines={["Different: tool refused,", "a finding opens"]} tone="stop" />
+      <Arrow d="M558 271 H587 V217 H609" marker={marker} />
+      <Arrow d="M558 297 H587 V351 H609" marker={marker} />
+    </DiagramFrame>
+  );
+}
+
 const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
+  "pinned-tool-description": PinnedToolDescriptionDiagram,
   "unknown-three-answers": UnknownThreeAnswersDiagram,
   "audit-log-who-holds-what": AuditLogWhoHoldsWhatDiagram,
   "session-order-decides": SessionOrderDecidesDiagram,

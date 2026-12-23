@@ -44,6 +44,7 @@ export const WRITING_DIAGRAM_IDS = [
   "tool-receipt-match",
   "stale-statistics-plan",
   "statistics-leftover-share",
+  "pinned-tool-description",
   "soak-before-after",
   "chaos-three-versions",
   "mutation-two-suites",
