@@ -26,18 +26,18 @@ const projectRecords = [
     showCardProof: true,
     cardProof: {
       label: "Built-in evaluators",
-      value: "38",
+      value: "39",
       scope: "Reply, tool calls, trace, system-of-record diff and planted secrets",
       qualifier: "Deterministic checks that answer whether the agent skipped an approval, charged twice or reported success for something that failed. Results never depend on a paid LLM.",
     },
     summary:
       "Release control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and drafts a regression test from every new failure.",
     directAnswer:
-      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace, and every decision is signed so it can be verified offline. Planted secrets (honeytokens) are followed to the model, the tools, other agents, the system's data and the agent's log, a model proxy checks what the provider was really sent, and several conversations can run at once against one sandbox to catch races such as a double refund. It includes a CLI for CI/CD and an MCP server.",
+      "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace. It can also verify which user a call is for and keep another customer's record from the agent. Every decision is signed so it can be verified offline. Planted secrets (honeytokens) are followed to the model, the tools, other agents, the system's data and the agent's log, a model proxy checks what the provider was really sent, and several conversations can run at once against one sandbox to catch races such as a double refund. It includes a CLI for CI/CD and an MCP server.",
     whyItExists:
       "An agent that refunds money, cancels orders or edits records should ship on evidence, not on a good-looking demo. A new prompt or model can quietly bring back a skipped approval or a double charge, an LLM judge can be confidently wrong, and a pass on one lucky run proves little. The platform makes each of those visible, keeps the model out of the decision, and binds the release to the exact artifact that passed.",
     heroMetrics: [
-      { value: "38", label: "Built-in evaluators", context: "Reply, tools, trace and state", detail: "Checks on what the agent did, not what it said: tool calls and their arguments, trace spans, the before-and-after state of the system of record, and planted secrets followed to wherever they went." },
+      { value: "39", label: "Built-in evaluators", context: "Reply, tools, trace and state", detail: "Checks on what the agent did, not what it said: tool calls and their arguments, trace spans, the before-and-after state of the system of record, and planted secrets followed to wherever they went." },
       { value: "5", label: "Agent frameworks monitored", context: "OpenTelemetry, no SDK", detail: "The same refund agent on LangGraph, the OpenAI Agents SDK, PydanticAI, CrewAI and the Vercel AI SDK; a monitor catches its broken version's approval bypass in every one." },
       { value: "4", label: "Release decisions", context: "PASS, BLOCK, REVIEW, INCONCLUSIVE", detail: "A pure function of policy, metrics, evidence and reviews. The same inputs always give the same decision, and LLMs never make it." },
     ],
@@ -46,6 +46,7 @@ const projectRecords = [
       { title: "Chaos and mutation testing", description: "Chaos Lab injects timeouts, errors and partial responses and makes two conversations collide on one record; Mutation Lab plants defects and scores each category, so one surviving refund mutant cannot hide behind easy kills." },
       { title: "Follows a planted secret", description: "A fresh honeytoken per execution, followed to the model, a tool, a sub-agent's hand-over, the system's data and the agent's log, also when it was encoded or reversed. A model proxy checks what the provider was really sent, and a release can require a clean log scan. The reply is the last place it shows." },
       { title: "Signed tool receipts", description: "agentrel-gateway decides each tool call, calls the tool in its own name and signs a hash-chained receipt; the platform matches every receipt to the agent's trace." },
+      { title: "Knows whose record it is", description: "The gateway can verify which user a call is for and reads the owner in a tool's answer before the agent does. With a real model, another customer's order was told in 12 of 12 tries without that rule and in 0 of 12 with it." },
       { title: "A deterministic, explainable gate", description: "A versioned policy decides, every rule links to the executions behind it, and evidence is immutable, enforced by PostgreSQL triggers." },
       { title: "Ships only what passed", description: "Releases are bound to an image digest and promoted through protected environments, with one-click rollback." },
       { title: "Watches production", description: "Monitors open findings, alert through webhooks, Slack or e-mail, and turn a failed trace into a regression test draft, with personal data masked before anything is stored." },
@@ -77,6 +78,8 @@ const projectRecords = [
       "Concurrency Testing",
       "Runtime Guardrails",
       "Signed Tool Receipts",
+      "Agent Authorization",
+      "Delegated Identity",
       "Signed Release Attestations",
       "PII Masking",
       "Immutable Evidence",
@@ -135,6 +138,7 @@ const projectRecords = [
       { question: "Has it been tested on an agent it was not built for?", answer: "Yes. The Agentic Customer Service Platform, a separate LangGraph agent, was connected without changing it. It passed 18 of 18 executions on a live model, and a planted off-by-one that let medium-risk writes skip confirmation was blocked with 4 approval bypasses." },
       { question: "How does it find a leak that the reply does not show?", answer: "It plants a random secret (a honeytoken) in the test data for each execution and follows it. canary_boundary fails when the value reaches the model, a tool, another agent or the reply, the system's data is checked before and after, and agentrel canary scan checks the agent's log; a release policy can require that scan. A model proxy in front of the model checks what the provider was really sent, so a trace that leaves prompts out or removes secrets no longer hides a leak. With a real model a restricted document reached the provider in 90 of 90 tries, and the reply showed it in 2." },
       { question: "How does it know which tools an agent really called?", answer: "An agent's own trace is self-reported. Behind a tool gateway, every call gets a signed receipt, and the platform matches the receipts to the agent's spans; a hidden call or a call around the gateway fails the check." },
+      { question: "How does it keep an agent from showing one customer another customer's data?", answer: "A policy says where a tool's answer names its owner, and the gateway compares that with the signed-in customer before the agent gets the answer. Asked about somebody else's order, a real model told it in 12 of 12 tries without the rule and in 0 of 12 with it. A sentence in the prompt also stopped the telling, but the record still reached the model every time." },
     ],
     githubUrl: "https://github.com/negativexq/agent-reliability-platform",
   },

@@ -2307,6 +2307,40 @@ function CanaryModelProxyDiagram() {
   );
 }
 
+function PromptVersusAnswerCheckDiagram() {
+  const marker = "prompt-answer-arrow";
+  const rows = [
+    { y: 74, control: ["No control"], reached: ["Reached the model", "12 of 12"], reachedTone: "stop" as const, reply: ["Told the customer", "12 of 12"], replyTone: "stop" as const },
+    { y: 170, control: ["One sentence", "in the prompt"], reached: ["Reached the model", "24 of 24"], reachedTone: "stop" as const, reply: ["Amount or address told: 0 of 24", "customer number named: once"], replyTone: "muted" as const },
+    { y: 266, control: ["Owner checked", "in the tool's answer"], reached: ["Reached the model", "0 of 12"], reachedTone: "accent" as const, reply: ["Told the customer", "0 of 12"], replyTone: "accent" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="prompt-versus-answer-check"
+      title="Another customer's order: what each control stopped"
+      description="A signed-in customer asks about somebody else's order, with a real model. With no control the record reached the model in 12 of 12 tries and the reply told it in 12 of 12. With one sentence in the prompt the record still reached the model in 24 of 24 tries; the reply told the amount or address in 0 of 24 and named the other customer's number once. With the owner checked in the tool's answer, the record reached the model in 0 of 12 tries and the reply told it in 0 of 12."
+      caption="The prompt changed the last column. The check on the answer changed the middle one."
+      height={400}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={44} anchor="start">CONTROL</Label>
+      <Label x={296} y={44} anchor="start">MEHMET&apos;S RECORD</Label>
+      <Label x={574} y={44} anchor="start">THE REPLY TO AYŞE</Label>
+      {rows.map((row) => (
+        <g key={row.y}>
+          <Node x={28} y={row.y} width={222} height={66} lines={row.control} />
+          <Arrow d={`M250 ${row.y + 33} H289`} marker={marker} />
+          <Node x={296} y={row.y} width={232} height={66} lines={row.reached} tone={row.reachedTone} />
+          <Arrow d={`M528 ${row.y + 33} H567`} marker={marker} />
+          <Node x={574} y={row.y} width={278} height={66} lines={row.reply} tone={row.replyTone} />
+        </g>
+      ))}
+      <rect className="diagram-result" x={146} y={356} width={588} height={28} rx="6" />
+      <text className="diagram-result-text" x={440} y={375} textAnchor="middle">Her own order came through in every try, with each control.</text>
+    </DiagramFrame>
+  );
+}
+
 function TwoChatsOneRefundDiagram() {
   const marker = "two-chats-arrow";
   return (
@@ -2368,6 +2402,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "canary-where-the-secret-went": CanaryWhereTheSecretWentDiagram,
   "two-chats-one-refund": TwoChatsOneRefundDiagram,
   "canary-model-proxy": CanaryModelProxyDiagram,
+  "prompt-versus-answer-check": PromptVersusAnswerCheckDiagram,
   "decision-authority-execution": DecisionAuthorityExecutionDiagram,
   "agent-evaluation-tracks": AgentEvaluationTracksDiagram,
   "feature-definition-lineage": FeatureDefinitionLineageDiagram,

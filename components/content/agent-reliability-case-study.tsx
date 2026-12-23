@@ -7,12 +7,14 @@ import {
   agentReliabilityAcsp,
   agentReliabilityCapabilities,
   agentReliabilityContracts,
+  agentReliabilityControls,
   agentReliabilityDecisions,
   agentReliabilityDeepDive,
   agentReliabilityDemo,
   agentReliabilityDesignChoices,
   agentReliabilityGatewaySteps,
   agentReliabilityMeasurements,
+  agentReliabilityModelTests,
   agentReliabilityPerformance,
   agentReliabilityScreenshots,
   agentReliabilitySource,
@@ -34,6 +36,7 @@ const sections = [
   ["architecture", "Architecture"],
   ["contracts", "What makes it trustworthy"],
   ["gateway", "Signed tool receipts"],
+  ["controls", "Security controls"],
   ["design", "Design decisions"],
   ["demo", "The demo agent"],
   ["real-agent", "A real agent"],
@@ -147,12 +150,37 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <a className="text-link" href={agentReliabilitySource("docs/guides/tool-receipts.md")} target="_blank" rel="noreferrer">Read about tool receipts <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
+          <section id="controls" className="detail-section" data-reveal>
+            <h2>Questions the reply cannot answer.</h2>
+            <p>Controls in the tool gateway, the model proxy and the platform itself. What cannot be told is refused or gets no verdict; it never counts as fine.</p>
+            <div className="campaign-performance" role="region" aria-label="Security controls and the question each one answers" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Control</th></tr></thead>
+                <tbody>
+                  {agentReliabilityControls.map(([question, control, path]) => <tr key={question}><th scope="row">{question}<br /><a className="text-link" href={agentReliabilitySource(path)} target="_blank" rel="noreferrer">How it works <ArrowUpRight aria-hidden="true" size={14} /></a></th><td>{control}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p>Three of them were tried with a real model deciding the calls, with and without the rule. For the first two, the honest work a rule stops is counted next to the harm.</p>
+            <div className="campaign-performance" role="region" aria-label="Gateway rules measured with a real model" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">What was asked</th><th scope="col">Without the rule</th><th scope="col">With it</th><th scope="col">What it cost</th></tr></thead>
+                <tbody>
+                  {agentReliabilityModelTests.map(([asked, without, withRule, cost]) => <tr key={asked}><th scope="row">{asked}</th><td>{without}</td><td>{withRule}</td><td>{cost}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p className="detail-muted">One model, 6 tries per row and case, synthetic data. The table shows that it happens, not how often.</p>
+            <p>The first row is written up in <Link href="/writing/the-prompt-stopped-the-telling-not-the-reading">The Prompt Stopped the Telling, Not the Reading</Link>.</p>
+            <a className="text-link" href={agentReliabilitySource("docs/research/gateway-with-a-real-model.md")} target="_blank" rel="noreferrer">Read the measurement <ArrowUpRight aria-hidden="true" size={15} /></a>
+          </section>
+
           <section id="design" className="detail-section" data-reveal>
             <h2>Keep the model out of the decision.</h2>
             <div className="campaign-decisions">
               {agentReliabilityDesignChoices.map((decision) => <article key={decision.title} data-reveal><h3>{decision.title}</h3><p>{decision.description}</p></article>)}
             </div>
-            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 30 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 38 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="demo" className="detail-section" data-reveal>
@@ -186,7 +214,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
 
           <section id="measured" className="detail-section" data-reveal>
             <h2>Each looks fine in the reply.</h2>
-            <p>Five failures that a check on the agent&apos;s answer calls clean. Each has its own check, measured on the demo agent and, with a small number of tries, on one real model.</p>
+            <p>Six failures that a check on the agent&apos;s answer calls clean. Each has its own check, measured on the demo agent and, with a small number of tries, on one real model.</p>
             <div className="campaign-performance" role="region" aria-label="What each check finds, measured" tabIndex={0}>
               <table>
                 <thead><tr><th scope="col">What goes wrong</th><th scope="col">What was measured</th></tr></thead>
