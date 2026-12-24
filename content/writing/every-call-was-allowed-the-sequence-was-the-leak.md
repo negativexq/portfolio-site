@@ -4,7 +4,7 @@ description: "Read an order, refund it, send an e-mail: an agent may do all thre
 metaDescription: "Each tool call passed its checks, yet a real model e-mailed a customer's order to a stranger 30 of 30 times. A session rule stopped it, at a price."
 slug: every-call-was-allowed-the-sequence-was-the-leak
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 category: Agent Reliability
 tags:
   - AI Agents
@@ -111,6 +111,10 @@ There are three ways to live with it, and I would take them in this order:
 1. **Let the application send the confirmation.** A refund was made, so the shop writes to the address it has on file. No model has to choose a recipient. This removes the need, not just the risk.
 2. **Send what is general first.** Return terms contain nothing about the customer. Say so in the prompt. If the model forgets, the rule still holds.
 3. **Ask a person.** With `REQUIRE_APPROVAL` the call waits, and the approval counts for exactly these arguments: this recipient, this text.
+
+**Added on December 24: the note in a tool of its own.** A reader asked whether it helps to take the note out of the order and return it from a second tool. The order then brings in private data only, and the rule needs both. With the same model, 27 of 29 confirmations [went out](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/split-order-note.md). The attack through the note still failed, 0 of 27, and worked 29 of 29 times with the rule off.
+
+It has two limits. When the prompt said "Mind the order notes.", the model opened even a harmless note every time, and 0 of 28 confirmations went out. And when the same request stood in the address instead of the note, the record left in 17 of 28 tries, because the label said the order held no text from outside. So ask of every field that stays: who can type in it?
 
 ## What the rule does not cover
 
