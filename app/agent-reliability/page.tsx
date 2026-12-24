@@ -12,12 +12,12 @@ import styles from "./page.module.css";
 const familjen = Familjen_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-familjen", display: "swap" });
 
 const shareTitle = "AgentReliability: the reply was fine, the refund was not";
-const shareText = "Tests what an AI agent really did, blocks unsafe versions and guards its tool calls in production.";
+const shareText = "Release and runtime control for AI agents that take real actions. Tests what they really did, blocks unsafe versions and guards their tool calls.";
 const shareImage = { url: "/agent-reliability/share.png", width: 1200, height: 630, alt: "The path of a refund goes around the approval gate and ends at the closed release gate: Blocked." };
 
 export const metadata: Metadata = {
   title: { absolute: "AgentReliability" },
-  description: "AgentReliability tests what an AI agent really did, blocks unsafe versions and guards its tool calls in production.",
+  description: shareText,
   alternates: { canonical: "/agent-reliability" },
   openGraph: { type: "website", url: "/agent-reliability", siteName: profile.name, title: shareTitle, description: shareText, images: [shareImage] },
   twitter: { card: "summary_large_image", title: shareTitle, description: shareText, images: [shareImage] },
@@ -354,7 +354,8 @@ export default function AgentReliabilityLanding() {
         <section className={styles.intro}>
           <h1><span>The reply was fine.</span> <span>The refund was not.</span></h1>
           <div className={styles.aside}>
-            <p>AgentReliability tests what an AI agent really did, blocks the versions that are not safe, and guards its tool calls in production.</p>
+            <p className={styles.position}>Release and runtime control for AI agents that take real actions.</p>
+            <p>AgentReliability tests what an agent really did, blocks the versions that are not safe, and guards its tool calls in production.</p>
             <div className={styles.actions}>
               <a className={styles.primary} href="#controls">See the security controls</a>
               <a className={styles.secondary} href={agentReliabilityRepo} target="_blank" rel="noreferrer">Source on GitHub</a>

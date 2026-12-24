@@ -8,14 +8,14 @@ const BASE_URL = "https://omerfkoc.dev";
 // These dates track the latest content-affecting commit for each route.
 // Update the relevant entry whenever published page content changes.
 const routeLastModified = {
-  home: "2026-12-16",
-  projects: "2026-12-16",
+  home: "2026-12-24",
+  projects: "2026-12-24",
   platform: "2026-09-09",
   experience: "2026-11-20",
   graph: "2026-12-16",
   learning: "2026-08-13",
   writing: "2026-12-16",
-  resume: "2026-11-20",
+  resume: "2026-12-24",
   recruiters: "2026-12-16",
   agentReliability: "2026-12-24",
   projectCaseStudies: "2026-11-20",

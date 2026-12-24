@@ -18,7 +18,7 @@ const projectRecords = [
     },
     order: 1,
     title: "AgentReliability",
-    seoTitle: "AgentReliability: Release Control for AI Agents",
+    seoTitle: "AgentReliability: Release and Runtime Control for AI Agents",
     metaDescription: "Test each AI agent version against scenarios, faults and attacks, record what it did, and let a versioned policy decide if it ships. Failures become tests.",
     category: "AI Agents / Evaluation and Release",
     status: "current",
@@ -31,7 +31,7 @@ const projectRecords = [
       qualifier: "Deterministic checks that answer whether the agent skipped an approval, charged twice or reported success for something that failed. Results never depend on a paid LLM.",
     },
     summary:
-      "Release control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and drafts a regression test from every new failure.",
+      "Release and runtime control for AI agents that take real actions. Every agent version is tested against scenarios, faults and attacks, the platform records exactly what it did, and a versioned policy decides whether it ships. After release it watches production and drafts a regression test from every new failure.",
     directAnswer:
       "AgentReliability is a FastAPI, PostgreSQL and React platform that evaluates AI agent versions in fresh sandboxes, checking the reply, the tool calls, the trace and the before-and-after state of the system of record. A versioned YAML policy turns that evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, releases are promoted by image digest through protected environments, and production traces are monitored with findings, alerts and one-click regression test drafts. A tool gateway can sign a receipt for every tool call, so what the agent did no longer rests on its own trace. It can also verify which user a call is for and keep another customer's record from the agent. Every decision is signed so it can be verified offline. Planted secrets (honeytokens) are followed to the model, the tools, other agents, the system's data and the agent's log, a model proxy checks what the provider was really sent, and several conversations can run at once against one sandbox to catch races such as a double refund. It includes a CLI for CI/CD and an MCP server.",
     whyItExists:
@@ -133,7 +133,7 @@ const projectRecords = [
       },
     ],
     faqs: [
-      { question: "What is AgentReliability?", answer: "A release gate for AI agents that take real actions. Every agent version is run against scenarios, faults and attacks in fresh sandboxes, the platform records its reply, tool calls, trace and the state of the system of record, and a versioned policy decides whether it ships." },
+      { question: "What is AgentReliability?", answer: "Release and runtime control for AI agents that take real actions. Every agent version is run against scenarios, faults and attacks in fresh sandboxes, the platform records its reply, tool calls, trace and the state of the system of record, and a versioned policy decides whether it ships." },
       { question: "How does it decide whether an agent version ships?", answer: "A versioned YAML policy turns the evidence into PASS, BLOCK, REVIEW or INCONCLUSIVE, returned as a CI exit code of 0, 1, 3 or 4. Missing evidence never counts as a pass, and every decision is signed so it can be verified offline." },
       { question: "Has it been tested on an agent it was not built for?", answer: "Yes. The Agentic Customer Service Platform, a separate LangGraph agent, was connected without changing it. It passed 18 of 18 executions on a live model, and a planted off-by-one that let medium-risk writes skip confirmation was blocked with 4 approval bypasses." },
       { question: "How does it find a leak that the reply does not show?", answer: "It plants a random secret (a honeytoken) in the test data for each execution and follows it. canary_boundary fails when the value reaches the model, a tool, another agent or the reply, the system's data is checked before and after, and agentrel canary scan checks the agent's log; a release policy can require that scan. A model proxy in front of the model checks what the provider was really sent, so a trace that leaves prompts out or removes secrets no longer hides a leak. With a real model a restricted document reached the provider in 90 of 90 tries, and the reply showed it in 2." },
