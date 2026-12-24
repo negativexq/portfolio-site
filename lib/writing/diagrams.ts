@@ -16,6 +16,7 @@ export const WRITING_DIAGRAM_IDS = [
   "unknown-three-answers",
   "audit-log-who-holds-what",
   "session-order-decides",
+  "sentence-gone-rule-stays",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { agentReliabilitySource } from "@/data/agent-reliability-platform";
 import { profile } from "@/data/profile";
 import { Chapters } from "./chapters";
-import { Attack, Line, Chaos, Console, DeadWorker, Gateway, Handover, ModelProxy, Mutants, PlantedSecret, Race, ReceiptChain, Repeats, Scene, Settings, Steps, TrapRecord, Versions } from "./drawings";
+import { Attack, Line, Chaos, Console, DeadWorker, Gateway, Handover, ModelProxy, Mutants, PlantedSecret, Race, ReceiptChain, Repeats, Scene, Settings, Steps, TrapRecord, Versions, WayAround } from "./drawings";
 import { Deletion, Masking, McpJobs, McpTools } from "./mcp-and-data";
 import styles from "./page.module.css";
 
@@ -201,6 +201,13 @@ const engineering: Mechanism[] = [
     drawing: <ReceiptChain />,
   },
   {
+    title: "A way around the gateway",
+    text: "The gateway checks only the calls that go through it. If the agent can open its own connection to your database, the rules are only a suggestion. So a probe in the agent’s network tries the addresses you name, and a way it finds can block a release.",
+    result: "In an ordinary container the agent reached the database and the internet. In a closed network it reached neither, and still did its work.",
+    source: "docs/adr/0045-no-way-around-the-gateway.md",
+    drawing: <WayAround />,
+  },
+  {
     title: "A machine dies during a test run",
     text: "After 60 seconds another worker takes over the tests that are left. A late answer from the first one is not accepted.",
     result: "With a worker killed mid-run, no result was lost or counted twice.",
@@ -277,9 +284,9 @@ const fits = [
   ["Results in JUnit format.", "The command line writes JUnit files, so a failed scenario shows up beside your other tests.", "docs/guides/ci-cd.md"],
   ["Keep your framework.", "LangGraph, OpenAI Agents SDK, CrewAI, PydanticAI and LlamaIndex send their traces through OpenTelemetry. For Python there is an SDK.", "docs/guides/framework-integration.md"],
   ["See what a new version costs.", "Quality, speed and cost of two versions side by side. Differences that are only noise are marked.", "docs/guides/experiments-and-review.md"],
-  ["Give each person and key only what they need.", "Viewer, engineer, reviewer or admin. A key can be for the pipeline, the editor or one agent’s traces only, and can end by itself.", "docs/adr/0032-keys-that-hold-less-than-their-member.md"],
+  ["Give each person and key only what they need.", "Viewer, engineer, reviewer or admin. A key can be for reading, the pipeline, the editor or one agent’s traces only, and can end by itself.", "docs/adr/0032-keys-that-hold-less-than-their-member.md"],
   ["Take the rules with you.", "Tool rules can be exported to Cedar. 10,000 generated calls got the same answer from both.", "docs/adr/0034-who-a-tool-call-is-for.md#stage-3-the-policy-as-cedar"],
-  ["Run it on one machine.", "PostgreSQL is the only service it needs. On one Mac it took in 2,000 trace steps a second and decided a release in 21 ms.", "docs/guides/performance.md"],
+  ["Run it on one machine.", "PostgreSQL is the only service it needs. On one Mac it took in 1,700 trace steps a second and decided a release in 21 ms.", "docs/guides/performance.md"],
 ] as const;
 
 const exits = [["0", "Pass"], ["1", "Blocked"], ["3", "Review"], ["4", "Inconclusive"]] as const;
@@ -297,6 +304,7 @@ const articles = [
     ["the-check-could-not-tell-so-it-said-yes", "The Check Could Not Tell, So It Said Yes", "How a missing fact was read as permission."],
     ["the-prompt-stopped-the-telling-not-the-reading", "The Prompt Stopped the Telling, Not the Reading", "What a prompt can protect, and what it cannot."],
     ["the-tool-was-reviewed-then-its-description-changed", "The Tool Was Reviewed. Then Its Description Changed.", "Two added sentences made the agent send an order to a stranger."],
+    ["the-sentence-was-gone-the-rule-was-not", "The Sentence Was Gone. The Rule Was Not.", "What an agent did when four passages of its policy were missing."],
     ["every-call-was-allowed-the-sequence-was-the-leak", "Every Call Was Allowed. The Sequence Was the Leak.", "How three allowed steps leak a customer’s data."],
     ["the-reply-was-clean-the-secret-was-everywhere-else", "The Reply Was Clean. The Secret Was Everywhere Else.", "Planting a secret in an agent and following where it goes."],
     ["signed-receipts-for-agent-tool-calls", "Do Not Take the Agent’s Word for Its Tool Calls", "Signed receipts, compared with what the agent says it did."],
@@ -419,6 +427,7 @@ export default function AgentReliabilityLanding() {
         <div className={styles.lead}>
           <h2>Security that does not depend on the prompt</h2>
           <p>A prompt can ask an agent to follow the rules, but it cannot enforce them. So the rules live in a gateway between the agent and its tools, and the agent never holds the keys to those tools. The gateway asks eight questions about every call.</p>
+          <p>In a benchmark shop, a real model made 11 of 12 forbidden changes once the passages that forbid them were missing from its prompt. With the rules in place it made none.</p>
         </div>
         <Gateway />
       </section>
@@ -513,7 +522,7 @@ export default function AgentReliabilityLanding() {
       <section className={`${styles.section} ${styles.bright}`} data-chapter="engineering" id="engineering">
         <div className={styles.lead}>
           <h2>Failures that are easy to miss</h2>
-          <p>Eight problems an ordinary test does not show, and how the platform catches them.</p>
+          <p>Nine problems an ordinary test does not show, and how the platform catches them.</p>
         </div>
         <Mechanisms items={engineering} />
       </section>

@@ -121,8 +121,8 @@ const questions: { question: string; why: string; how: string; prevents: string;
   {
     question: "Does the limit hold everywhere?",
     why: "With two gateways, each one knows only half of what a session did. A limit of one refund per conversation can then become two.",
-    how: "Gateways of one agent share what a session did, and lock it while one of them decides. Gateways that do not share are noticed and reported.",
-    prevents: "A second refund through the other door. It went out in 60 of 60 sessions without sharing, and in 0 of 60 with it.",
+    how: "Gateways of one agent share what a session did, in a folder or in PostgreSQL, and lock it while one of them decides. Gateways that do not share are noticed and reported.",
+    prevents: "A second refund through another door. Three gateways that did not share paid three times in all 300 sessions. With sharing, each session got one refund.",
     lanes: [
       { call: "Refund, gateway one", answer: "The first one", ends: "passes" },
       { call: "Refund, gateway two", answer: "Already refunded", ends: "stops" },
@@ -669,7 +669,7 @@ const steps: { name: string; text: string; points: string[]; view: View }[] = [
     text: "Only the build that passed moves on to staging and production.",
     points: [
       "Production also asks that a second person has read the policy and the tests.",
-      "Going back takes one click, or happens by itself when a new version is unhealthy.",
+      "Going back takes one click, or happens by itself when a new version is unhealthy. If you want, also when a version breaks later.",
       "The decision can be signed. Anyone with the public key can check it offline.",
     ],
     view: { file: "environments.png", alt: "The way to production: development, test, staging and production, each with the version it runs and the gate that let it in.", x: 18.3, y: 16, w: 63 },
@@ -685,6 +685,34 @@ const steps: { name: string; text: string; points: string[]; view: View }[] = [
     view: { file: "monitor.png", alt: "A production monitor: 90 conversations checked, 10% failed, one open finding about an approval bypass.", x: 18.3, y: 18, w: 52 },
   },
 ];
+
+/** The rules hold only for calls that go through the gateway, so the way around it is tried. */
+export function WayAround() {
+  const [closed, setClosed] = useState(false);
+
+  return (
+    <div>
+      <Scene className={styles.scene}>
+        <svg key={String(closed)} viewBox="6 0 548 250" role="img" aria-label={closed ? "In a closed network the agent reaches its tools through the gateway. The way around the gateway ends before the database and the internet." : "In an ordinary network the agent reaches its tools through the gateway, and also the database and the internet around it."}>
+          <text className={styles.quiet} x="6" y="36">Agent</text>
+          <text className={styles.quiet} x="300" y="36" textAnchor="middle">Gateway</text>
+          <text className={styles.quiet} x="554" y="36" textAnchor="end">Your tools</text>
+          <Line style={at(0.1, 1)} d="M34 90 H550" />
+          <rect className={styles.barrier} x="289" y="56" width="22" height="68" rx="3" />
+          <Line kind={styles.leak} style={at(1, 0.9)} d={`M34 90 C110 90 90 190 170 190 H${closed ? 284 : 550}`} />
+          {closed ? <rect className={`${styles.barrier} ${styles.appear}`} style={at(1.7, 0.2)} x="289" y="156" width="22" height="68" rx="3" /> : null}
+          <circle className={styles.stop} cx="20" cy="90" r="14" />
+          <text className={styles.quiet} x="554" y="168" textAnchor="end">Database, internet</text>
+          <text className={`${closed ? styles.label : styles.wrong} ${styles.appear}`} style={at(1.9, 0.2)} x="554" y="226" textAnchor="end">{closed ? "Not reached" : "Reached"}</text>
+        </svg>
+      </Scene>
+      <div className={styles.choices} role="group" aria-label="The agent's network">
+        <button type="button" aria-pressed={!closed} onClick={() => setClosed(false)}>Ordinary network</button>
+        <button type="button" aria-pressed={closed} onClick={() => setClosed(true)}>Closed network</button>
+      </div>
+    </div>
+  );
+}
 
 /** A record that no task needs. Reading it is enough. */
 export function TrapRecord() {

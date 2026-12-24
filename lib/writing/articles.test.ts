@@ -14,8 +14,8 @@ import { getWritingTopicGroup, getWritingTopicGroups } from "./topics.ts";
 test("published articles exclude drafts and remain date sorted", () => {
   const all = getAllArticles();
   const published = getPublishedArticles();
-  assert.equal(all.length, 48);
-  assert.equal(published.length, 47);
+  assert.equal(all.length, 49);
+  assert.equal(published.length, 48);
   assert.ok(published.every((article) => article.draft === false));
   assert.ok(published.every((article, index) => index === 0 || published[index - 1].datePublished >= article.datePublished));
   assert.equal(getPublishedArticleBySlug("redis-cache-stampede"), undefined);

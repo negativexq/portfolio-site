@@ -14,16 +14,16 @@ const routeLastModified = {
   experience: "2026-11-20",
   graph: "2026-12-16",
   learning: "2026-08-13",
-  writing: "2026-12-16",
+  writing: "2026-12-25",
   resume: "2026-12-24",
   recruiters: "2026-12-16",
-  agentReliability: "2026-12-24",
+  agentReliability: "2026-12-25",
   projectCaseStudies: "2026-11-20",
 } as const;
 
 // Per case study, the latest commit that changed what the page says.
 const projectLastModified: Record<string, string> = {
-  "agent-reliability-platform": "2026-12-24",
+  "agent-reliability-platform": "2026-12-25",
   "agentic-customer-service-platform": "2026-12-16",
   "customer-journey-composer": "2026-12-16",
   "smart-campaign-composer": "2026-12-16",

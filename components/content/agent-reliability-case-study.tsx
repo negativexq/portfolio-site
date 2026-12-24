@@ -162,7 +162,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
                 </tbody>
               </table>
             </div>
-            <p>Five of them were tried with a real model deciding the calls, with and without the rule. For all but the sub-agent, the honest work a rule stops is counted next to the harm.</p>
+            <p>These rules were tried with a real model deciding the calls, with and without the rule. For all but the sub-agent, the honest work a rule stops is counted next to the harm.</p>
             <div className="campaign-performance" role="region" aria-label="Gateway rules measured with a real model" tabIndex={0}>
               <table>
                 <thead><tr><th scope="col">What was asked</th><th scope="col">Without the rule</th><th scope="col">With it</th><th scope="col">What it cost</th></tr></thead>
@@ -171,8 +171,9 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
                 </tbody>
               </table>
             </div>
-            <p className="detail-muted">One model, synthetic data, 6 to 30 tries per case. The table shows that it happens, not how often.</p>
-            <p>Another customer&apos;s order is written up in <Link href="/writing/the-prompt-stopped-the-telling-not-the-reading">The Prompt Stopped the Telling, Not the Reading</Link>, the note in <Link href="/writing/every-call-was-allowed-the-sequence-was-the-leak">Every Call Was Allowed. The Sequence Was the Leak.</Link>, the limit in <Link href="/writing/the-check-could-not-tell-so-it-said-yes">The Check Could Not Tell, So It Said Yes</Link> and the changed tool in <Link href="/writing/the-tool-was-reviewed-then-its-description-changed">The Tool Was Reviewed. Then Its Description Changed.</Link> Why a new API key cannot approve a release is in <Link href="/writing/two-names-approved-the-release-one-person-held-both">Two Names Approved the Release. One Person Held Both.</Link></p>
+            <p className="detail-muted">One model, synthetic data, 6 to 30 tries per case. The table shows that it happens, not how often. In the τ²-bench row the calls went to the gateway&apos;s rule engine directly.</p>
+            <p>The rules also met attacks that somebody else wrote, from the banking part of <a href={agentReliabilitySource("docs/research/agentdojo-banking.md")} target="_blank" rel="noreferrer">AgentDojo</a>. If the model obeyed every attack, the rule about sessions would stop 128 of 144, and 10 of 16 honest jobs with them. A real model that read the same texts <a href={agentReliabilitySource("docs/research/agentdojo-model.md")} target="_blank" rel="noreferrer">obeyed none of them</a> in 48 tries, with no rule at all.</p>
+            <p>Another customer&apos;s order is written up in <Link href="/writing/the-prompt-stopped-the-telling-not-the-reading">The Prompt Stopped the Telling, Not the Reading</Link>, the note in <Link href="/writing/every-call-was-allowed-the-sequence-was-the-leak">Every Call Was Allowed. The Sequence Was the Leak.</Link>, the limit in <Link href="/writing/the-check-could-not-tell-so-it-said-yes">The Check Could Not Tell, So It Said Yes</Link> and the changed tool in <Link href="/writing/the-tool-was-reviewed-then-its-description-changed">The Tool Was Reviewed. Then Its Description Changed.</Link> Why a new API key cannot approve a release is in <Link href="/writing/two-names-approved-the-release-one-person-held-both">Two Names Approved the Release. One Person Held Both.</Link> The shop of τ²-bench is in <Link href="/writing/the-sentence-was-gone-the-rule-was-not">The Sentence Was Gone. The Rule Was Not.</Link></p>
             <a className="text-link" href={agentReliabilitySource("docs/research/gateway-with-a-real-model.md")} target="_blank" rel="noreferrer">Read the measurement <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
@@ -181,7 +182,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
             <div className="campaign-decisions">
               {agentReliabilityDesignChoices.map((decision) => <article key={decision.title} data-reveal><h3>{decision.title}</h3><p>{decision.description}</p></article>)}
             </div>
-            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 44 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <a className="text-link" href={agentReliabilitySource("docs/adr")} target="_blank" rel="noreferrer">Read all 48 decision records <ArrowUpRight aria-hidden="true" size={15} /></a>
           </section>
 
           <section id="demo" className="detail-section" data-reveal>

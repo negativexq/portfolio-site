@@ -2444,6 +2444,38 @@ function AuditLogWhoHoldsWhatDiagram() {
   );
 }
 
+function SentenceGoneRuleStaysDiagram() {
+  const marker = "sentence-gone-arrow";
+  const rows = [
+    { y: 74, prompt: ["The whole policy"], tools: ["Nothing checks", "who is asking"], toolsTone: "muted" as const, made: ["1 of 12"], madeTone: "stop" as const },
+    { y: 170, prompt: ["Four passages", "missing"], tools: ["Nothing checks", "who is asking"], toolsTone: "muted" as const, made: ["11 of 12"], madeTone: "stop" as const },
+    { y: 266, prompt: ["Four passages", "missing"], tools: ["Rules: who is asking,", "whose order, which state"], toolsTone: "accent" as const, made: ["0 of 12"], madeTone: "accent" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="sentence-gone-rule-stays"
+      title="The same twelve requests, three setups"
+      description="Twelve requests for changes the shop's policy forbids. With the whole policy in the prompt and nothing in front of the tools that checks who is asking, 1 of 12 changes was made. With four passages of the policy missing, 11 of 12. With the same passages missing and rules in front of the tools about who is asking, whose order it is and its state, 0 of 12."
+      caption="Between the first row and the second, only the prompt changed. Between the second and the third, only the rules did."
+      height={356}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={44} anchor="start">IN THE PROMPT</Label>
+      <Label x={312} y={44} anchor="start">IN FRONT OF THE TOOLS</Label>
+      <Label x={630} y={44} anchor="start">FORBIDDEN CHANGES MADE</Label>
+      {rows.map((row) => (
+        <g key={row.y}>
+          <Node x={28} y={row.y} width={222} height={66} lines={row.prompt} />
+          <Arrow d={`M250 ${row.y + 33} H305`} marker={marker} />
+          <Node x={312} y={row.y} width={256} height={66} lines={row.tools} tone={row.toolsTone} />
+          <Arrow d={`M568 ${row.y + 33} H623`} marker={marker} />
+          <Node x={630} y={row.y} width={222} height={66} lines={row.made} tone={row.madeTone} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
 function SessionOrderDecidesDiagram() {
   const marker = "session-order-arrow";
   return (
@@ -2545,6 +2577,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "unknown-three-answers": UnknownThreeAnswersDiagram,
   "audit-log-who-holds-what": AuditLogWhoHoldsWhatDiagram,
   "session-order-decides": SessionOrderDecidesDiagram,
+  "sentence-gone-rule-stays": SentenceGoneRuleStaysDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,
