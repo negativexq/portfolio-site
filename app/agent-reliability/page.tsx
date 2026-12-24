@@ -389,21 +389,21 @@ export default function AgentReliabilityLanding() {
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.bright}`} data-chapter="versions" id="versions">
+      <section className={`${styles.section} ${styles.bright}`} data-chapter="testing">
+        <div className={styles.lead}>
+          <h2>Why you can trust a pass</h2>
+          <p>Every test starts from clean data and can be run again. These three checks show whether a green result can be trusted.</p>
+        </div>
+        <Mechanisms items={testing} />
+      </section>
+
+      <section className={styles.section} data-chapter="versions" id="versions">
         <div className={styles.lead}>
           <h2>Every version takes the same tests</h2>
           <p>A new version has to keep what the last one could already do. Here are six versions of the demo agent, two of them with a mistake put in on purpose.</p>
         </div>
         <Versions />
         <Details items={versions} />
-      </section>
-
-      <section className={styles.section} data-chapter="testing">
-        <div className={styles.lead}>
-          <h2>Why you can trust a pass</h2>
-          <p>Every test starts from clean data and can be run again. These three checks show whether a green result can be trusted.</p>
-        </div>
-        <Mechanisms items={testing} />
       </section>
 
       <section className={`${styles.section} ${styles.bright}`} data-chapter="security" id="security">

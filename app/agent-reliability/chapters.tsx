@@ -21,19 +21,22 @@ export function Chapters() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    // one line, a third of the way down the window: the section that crosses it is the current one
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entered = entries.find((entry) => entry.isIntersecting);
-        if (!entered) return;
-        const { chapter, dark: onDark } = (entered.target as HTMLElement).dataset;
-        setCurrent(chapter || null);
-        setDark(onDark !== undefined);
-      },
-      { rootMargin: "-33% 0px -67% 0px" },
-    );
-    document.querySelectorAll("[data-chapter]").forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // the section that a line a third of the way down the window runs through is the current one
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
+    const place = () => {
+      const line = window.innerHeight * 0.33 + 1;
+      const here = sections.findLast((section) => section.getBoundingClientRect().top <= line);
+      setCurrent(here?.dataset.chapter || null);
+      setDark(here?.dataset.dark !== undefined);
+    };
+    const first = requestAnimationFrame(place);
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
   }, []);
 
   return (
