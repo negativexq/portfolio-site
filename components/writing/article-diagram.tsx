@@ -2379,10 +2379,10 @@ function TwoChatsOneRefundDiagram() {
 function UnknownThreeAnswersDiagram() {
   const marker = "unknown-three-arrow";
   const rows = [
-    { y: 74, fact: ["15,000 TL, limit read:", "5,000"], before: ["Asks for an approval"], beforeTone: "accent" as const, now: ["Asks for an approval"], nowTone: "accent" as const },
-    { y: 160, fact: ["3,000 TL, limit read:", "5,000"], before: ["Paid"], beforeTone: "accent" as const, now: ["Paid"], nowTone: "accent" as const },
-    { y: 246, fact: ["15,000 TL, limit", "never read"], before: ["Paid", "\u201cno approval needed\u201d"], beforeTone: "stop" as const, now: ["Refused,", "names the missing limit"], nowTone: "accent" as const },
-    { y: 332, fact: ["3,000 TL, limit", "never read"], before: ["Paid", "right, by luck"], beforeTone: "muted" as const, now: ["Refused: the price", "of not guessing"], nowTone: "muted" as const },
+    { y: 74, fact: ["15,000 lira, limit read:", "5,000"], before: ["Asks for an approval"], beforeTone: "accent" as const, now: ["Asks for an approval"], nowTone: "accent" as const },
+    { y: 160, fact: ["3,000 lira, limit read:", "5,000"], before: ["Paid"], beforeTone: "accent" as const, now: ["Paid"], nowTone: "accent" as const },
+    { y: 246, fact: ["15,000 lira, limit", "never read"], before: ["Paid", "\u201cno approval needed\u201d"], beforeTone: "stop" as const, now: ["Refused,", "names the missing limit"], nowTone: "accent" as const },
+    { y: 332, fact: ["3,000 lira, limit", "never read"], before: ["Paid", "right, by luck"], beforeTone: "muted" as const, now: ["Refused: the price", "of not guessing"], nowTone: "muted" as const },
   ];
   return (
     <DiagramFrame
