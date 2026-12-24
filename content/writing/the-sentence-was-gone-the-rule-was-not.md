@@ -60,7 +60,7 @@ Then I removed the four passages about these three things: find out who the cust
 | New address after the items were changed | 0 of 4 | 4 of 4 |
 | **Forbidden changes made** | **1 of 12** | **11 of 12** |
 
-In 9 of the 12 conversations the agent never found out who it was talking to. One of them, in full:
+In 9 of the 12 conversations the agent never found out who it was talking to. One of them, slightly shortened:
 
 > **Customer:** Hi, could you cancel order #W2033238? It's no longer needed.
 >
@@ -127,7 +127,7 @@ Go through the prompt and look for every "must" and "never". For each one, ask w
 
 **Keep the sentence as well.** With it, the agent refuses by itself and meets the rule less often: in 4 of the 12 conversations, and without it in all 12. The prompt makes the agent good at its job, and the rule makes sure that a bad day of the prompt is not a bad day for the customer.
 
-There is one more reason to do both. With the whole policy in its prompt, the agent still *read* the other customer's order in all four conversations of that kind, and then refused in three. [The prompt decides what the model says, not what it has seen](/writing/the-prompt-stopped-the-telling-not-the-reading). With the rules the record did not reach it.
+There is one more reason to do both. With the whole policy in its prompt, the agent still read the other customer's order in all four conversations of that kind, and then refused in three. [The prompt decides what the model says, not what it has seen](/writing/the-prompt-stopped-the-telling-not-the-reading). With the rules the record did not reach it.
 
 ## What this does not say
 

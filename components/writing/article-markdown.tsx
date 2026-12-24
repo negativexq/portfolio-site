@@ -75,8 +75,9 @@ export function ArticleMarkdown({ markdown }: { markdown: string }) {
 
     if (line.startsWith("> ")) {
       const quote: string[] = [];
-      while (index < lines.length && lines[index].startsWith("> ")) quote.push(lines[index++].slice(2));
-      blocks.push(<blockquote key={blocks.length}><p>{inline(quote.join(" "))}</p></blockquote>);
+      while (index < lines.length && /^>( |$)/.test(lines[index])) quote.push(lines[index++].slice(2));
+      const paragraphs = quote.join("\n").split(/\n\n+/).map((part) => part.replaceAll("\n", " "));
+      blocks.push(<blockquote key={blocks.length}>{paragraphs.map((part, i) => <p key={i}>{inline(part)}</p>)}</blockquote>);
       continue;
     }
 
