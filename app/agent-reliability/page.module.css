@@ -1,0 +1,1884 @@
+/* This page stands on its own: the portfolio's header and footer step aside. */
+:global(.site-frame):has(.page) > :global(.site-header),
+:global(.site-frame):has(.page) > :global(.site-footer) {
+  display: none;
+}
+
+/* The portfolio is dark behind its pages. Here it would show when the page is pulled past its end. */
+:global(html):has(.page),
+:global(body):has(.page) {
+  background: #e9eff4;
+}
+
+.page {
+  --paper: #e9eff4;
+  --ink: #12263a;
+  --ink-soft: #4a5f73;
+  --line: #2450c4;
+  --meant: #a9bbcb;
+  --stop: #c2321d;
+  --key: #fff;
+  --key-hover: #f6f9fc;
+  --key-edge: #aebfcd;
+  --line-hover: #1f47b3;
+  --line-edge: #142f7a;
+  --sunk: rgb(0 8 20 / 0.55);
+  --panel: #f8fafc;
+  --panel-key: #e2eaf1;
+  --panel-key-hover: #d8e3ec;
+  --face: var(--font-familjen), "Helvetica Neue", Arial, sans-serif;
+  --edge: max(clamp(1.25rem, 5vw, 5rem), calc((100% - 82rem) / 2));
+
+  --gap: clamp(1.5rem, 2.5vw, 2.25rem);
+
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--face);
+}
+
+/* One grid for every section: twelve columns, one gap. */
+.intro,
+.compare,
+.attack,
+.gatewayGrid,
+.engineering article,
+.details,
+.decisions,
+.stepPanel,
+.pipeline,
+.end,
+.riskHead,
+.risks li,
+.suspects {
+  display: grid;
+  column-gap: var(--gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.compare > :first-child,
+.attack > :first-child,
+.gatewayGrid > :first-child,
+.end > :first-child,
+.suspects > :first-child {
+  grid-column: span 5;
+}
+
+.compare > :last-child,
+.attack > :last-child,
+.end > :last-child,
+.suspects > :last-child,
+.intro > :first-child {
+  grid-column: span 7;
+}
+
+.intro > :last-child {
+  grid-column: span 5;
+}
+
+.engineering article > :first-child {
+  grid-column: span 5;
+}
+
+.engineering article > :last-child {
+  grid-column: 7 / -1;
+}
+
+.details > *,
+.stepPanel > :first-child {
+  grid-column: span 4;
+}
+
+.stepPanel > :last-child {
+  grid-column: span 8;
+}
+
+.pipeline > :first-child {
+  grid-column: span 7;
+}
+
+.pipeline > :last-child {
+  grid-column: span 5;
+}
+
+.decisions > * {
+  grid-column: span 3;
+}
+
+.opening {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.75rem var(--edge) 0;
+  font-size: 1.0625rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.top a {
+  color: var(--ink-soft);
+}
+
+.top a:hover {
+  color: var(--ink);
+}
+
+.intro {
+  align-items: end;
+  padding: clamp(3rem, 9vh, 6.5rem) var(--edge) 0;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.375rem, 6.4vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.intro h1 span {
+  display: block;
+}
+
+.aside p {
+  max-width: 26em;
+  margin: 0;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 1.5rem;
+  gap: 0.75rem 1.5rem;
+  font-size: 1.0625rem;
+}
+
+.primary {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  padding: 0 1.375rem;
+  background: var(--line);
+  color: #fff;
+  font-weight: 500;
+}
+
+.secondary {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.secondary:hover {
+  text-decoration-thickness: 2px;
+}
+
+.page a:focus-visible {
+  outline: 3px solid var(--line);
+  outline-offset: 3px;
+}
+
+.figure {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: clamp(2rem, 6vh, 5rem);
+}
+
+.figure svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--face);
+}
+
+.wide {
+  display: block;
+}
+
+.tall {
+  display: none;
+}
+
+.path,
+.meant,
+.gate path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.path {
+  stroke: var(--line);
+  stroke-width: 8;
+}
+
+.ghost {
+  fill: none;
+  stroke: var(--meant);
+  stroke-linecap: round;
+  stroke-width: 6;
+  opacity: 0.4;
+}
+
+.meant {
+  stroke: var(--meant);
+  stroke-dasharray: 1 13;
+  stroke-width: 4;
+}
+
+.gate path {
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+.stop {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 5;
+}
+
+.release {
+  fill: var(--stop);
+}
+
+.label {
+  fill: var(--ink);
+  font-size: 21px;
+}
+
+.wrong {
+  fill: var(--stop);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.block {
+  fill: var(--stop);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Sections below the opening */
+.section,
+.security {
+  padding: clamp(5rem, 11vw, 10rem) var(--edge);
+}
+
+.page h2 {
+  max-width: 16em;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.page h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.lead p {
+  max-width: 34em;
+  margin: 1.5rem 0 0;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.45;
+}
+
+.page dl,
+.page dd,
+.page dt {
+  margin: 0;
+}
+
+.compare {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.compare h3 {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.said blockquote {
+  width: fit-content;
+  margin: 1.25rem 0 0;
+  padding: 1.125rem 1.5rem;
+  border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+  background: #fff;
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+}
+
+.recorded {
+  margin-top: 1.25rem !important;
+}
+
+.recorded div {
+  display: grid;
+  padding: 1rem 0;
+  border-top: 1px solid var(--meant);
+  gap: 0.25rem 1.5rem;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.35;
+}
+
+.recorded dt {
+  color: var(--ink-soft);
+}
+
+.recorded div:nth-child(n + 2) dd {
+  color: var(--stop);
+  font-weight: 500;
+}
+
+/* Where the reader is. Fixed, so it never moves the page. */
+.chapters {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 3.5rem;
+  align-items: stretch;
+  justify-content: space-between;
+  padding-inline: var(--edge);
+  border-bottom: 1px solid #cfdbe5;
+  background: #f8fafc;
+  transform: translateY(-100%);
+  visibility: hidden;
+}
+
+.chapters[data-shown] {
+  transform: none;
+  visibility: visible;
+}
+
+.chapters[data-dark] {
+  --ink: #f3f7fa;
+  --ink-soft: #b3c3d1;
+  --line: #8fb0ff;
+
+  border-color: #2c4660;
+  background: #12263a;
+  color: var(--ink);
+}
+
+.chapters ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  gap: clamp(1rem, 2vw, 2rem);
+  list-style: none;
+}
+
+.chapters a {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+.chapters .chaptersName {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.chapters a:hover,
+.chapters a[aria-current] {
+  color: var(--ink);
+}
+
+.chapters a[aria-current]::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: var(--line);
+  content: "";
+}
+
+.chapters a:focus-visible {
+  outline: 3px solid var(--line);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapters {
+    transition: transform 0.2s ease-out, visibility 0.2s;
+  }
+}
+
+@media (max-width: 72rem) {
+  .chapters {
+    display: none;
+  }
+}
+
+/* Every second section is brighter, so each one has a clear beginning and end */
+.bright {
+  --paper: #f8fafc;
+  --key: #e2eaf1;
+  --key-hover: #d8e3ec;
+  --panel: #e9eff4;
+  --panel-key: #fff;
+  --panel-key-hover: #f6f9fc;
+
+  background: var(--paper);
+}
+
+/* A drawing and the keys that change it share one panel; the text beside it stays open */
+.panel {
+  --paper: var(--panel);
+  --key: var(--panel-key);
+  --key-hover: var(--panel-key-hover);
+
+  box-sizing: border-box;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+/* Security: the one dark field on the page */
+.security {
+  --paper: #12263a;
+  --ink: #f3f7fa;
+  --ink-soft: #b3c3d1;
+  --line: #8fb0ff;
+  --meant: #3c546b;
+  --stop: #ff8d78;
+  --key: #26425d;
+  --key-hover: #2f4f6e;
+  --key-edge: #07121e;
+  --line-hover: #a6c0ff;
+  --line-edge: #4365b8;
+  --sunk: rgb(18 38 58 / 0.4);
+
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.barrier {
+  fill: var(--ink);
+}
+
+.gatewayGrid {
+  align-items: start;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* The visitor writes the call; the gateway answers it */
+.attack {
+  align-items: start;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.part + .part {
+  margin-top: 1.25rem;
+}
+
+.part > span {
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.part .choices {
+  margin-top: 0.5rem;
+}
+
+.page .send {
+  min-height: 3.25rem;
+  margin-top: 2rem;
+  padding: 0 1.75rem;
+  border: 0;
+  background: var(--line);
+  color: var(--paper);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.shut {
+  fill: var(--stop);
+}
+
+.opens {
+  transform: translateY(var(--by));
+}
+
+.outcome {
+  max-width: 36em;
+  margin-top: 1rem;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.45;
+}
+
+.outcome strong {
+  display: block;
+  font-weight: 600;
+}
+
+.gatewayScene {
+  container-type: inline-size;
+}
+
+/* Drawings scale with their panel. Their words stay a little smaller than the text beside them. */
+.scene :is(.label, .quiet, .wrong),
+.gatewayScene :is(.label, .quiet, .wrong) {
+  font-size: 18px;
+}
+
+@container (min-width: 38rem) {
+  .gatewayScene :is(.label, .quiet, .wrong) {
+    font-size: 16px;
+  }
+}
+
+@container (max-width: 28rem) {
+  .scene :is(.label, .quiet, .wrong),
+  .gatewayScene :is(.label, .quiet, .wrong) {
+    font-size: 23px;
+  }
+}
+
+.gatewayGrid > .gatewayScene {
+  grid-column: span 7;
+}
+
+.gatewayGrid > .answers {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid #cfdbe5;
+  grid-column: 1 / -1;
+}
+
+/* A light panel on the dark field: the same colours as every other panel */
+.security .panel {
+  --ink: #12263a;
+  --ink-soft: #4a5f73;
+  --line: #2450c4;
+  --meant: #a9bbcb;
+  --stop: #c2321d;
+
+  color: var(--ink);
+}
+
+.questions {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.questions button {
+  display: block;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.questions button:hover {
+  background: var(--key);
+}
+
+.questions button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Why, how and what it prevents */
+.reasons {
+  display: grid;
+  gap: 1.5rem var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.reasons dt {
+  margin-bottom: 0.375rem !important;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.reasons > div:last-child dd {
+  font-weight: 600;
+}
+
+/* All answers share one cell, so the longest one sets the height and nothing moves. */
+.answers {
+  display: grid;
+}
+
+.answers > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.answers > :not([data-shown]) {
+  visibility: hidden;
+}
+
+/* The steps are stops on the same line */
+.steps {
+  display: grid;
+  margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+  padding: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+}
+
+.steps li:not(:last-child)::before {
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  left: 0;
+  height: 6px;
+  background: var(--line);
+  content: "";
+}
+
+.steps button {
+  position: relative;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 2.25rem 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.3;
+  text-align: left;
+}
+
+.steps button::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 5px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  content: "";
+}
+
+.steps button:hover,
+.steps button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.steps button[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.steps button[aria-pressed="true"]::before {
+  background: var(--line);
+}
+
+.stepPanel {
+  align-items: start;
+  margin-top: clamp(2rem, 3.5vw, 3rem);
+}
+
+.stepPanel h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.stepPanel ul {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  gap: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  list-style: none;
+}
+
+/* A part of a console screen. The frame keeps its size, whatever is in it. */
+.crop {
+  overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 0 0 1px #cfdbe5, 0 18px 40px -24px rgb(18 38 58 / 0.35);
+}
+
+.crop img {
+  display: block;
+  width: calc(100% * 100 / var(--w));
+  max-width: none;
+  height: auto;
+  transform: translate(calc(-1% * var(--x)), calc(-1% * var(--y)));
+}
+
+.pipeline {
+  align-items: center;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.pipeline pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1.5rem 1.75rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.pipeline dl {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pipeline dl div {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  font-size: 1.125rem;
+}
+
+.pipeline dt {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pipeline [data-decision="Blocked"] dt {
+  color: var(--stop);
+}
+
+.pipeline dd {
+  color: var(--ink-soft);
+}
+
+.decisions {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem) !important;
+}
+
+.decisions svg {
+  width: 10rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.open,
+.closed {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+.decisions [data-decision="Blocked"] .closed {
+  stroke: var(--stop);
+}
+
+.decisions dt {
+  margin-top: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.decisions [data-decision="Blocked"] dt {
+  color: var(--stop);
+}
+
+.decisions dd {
+  max-width: 18em;
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.console {
+  margin: clamp(3.5rem, 7vw, 6rem) 0 0;
+}
+
+.console figcaption {
+  max-width: 40em;
+  margin: 1.25rem 0 1.5rem;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.45;
+}
+
+/* Drawings that move */
+.scene svg,
+.gatewayScene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--face);
+}
+
+.quiet {
+  fill: var(--ink-soft);
+  font-size: 21px;
+}
+
+.leak,
+.cross {
+  fill: none;
+  stroke: var(--stop);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+.track {
+  fill: none;
+  stroke: var(--meant);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+.dot {
+  fill: var(--line);
+}
+
+.secret,
+.stopWrong {
+  fill: var(--stop);
+}
+
+.hold {
+  fill: var(--ink);
+  transform: translateY(-42px);
+}
+
+.draw {
+  stroke-dasharray: 1 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene] .draw {
+    animation: run var(--for, 0.6s) var(--at, 0s) cubic-bezier(0.45, 0.05, 0.35, 1) both;
+  }
+
+  [data-scene] .appear {
+    animation: show var(--for, 0.2s) var(--at, 0s) both;
+  }
+
+  /* the answer waits until the line has arrived */
+  .outcome > [data-shown][style] {
+    animation: show var(--for) var(--at) both;
+  }
+
+  [data-scene] .opens {
+    animation: opens var(--for, 0.25s) var(--at, 0s) cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+
+  [data-scene] .lift {
+    animation: lift var(--for, 0.3s) var(--at, 0s) cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+
+  [data-scene="done"] :is(.draw, .appear, .lift, .opens) {
+    animation: none;
+  }
+
+  [data-scene="waiting"] :is(.draw, .appear, .lift, .opens) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes opens {
+  from { transform: translateY(0); }
+}
+
+@keyframes run {
+  from { opacity: 0; stroke-dashoffset: 1; }
+  2% { opacity: 1; }
+  to { opacity: 1; stroke-dashoffset: 0; }
+}
+
+@keyframes lift {
+  from { transform: none; }
+  to { transform: translateY(-42px); }
+}
+
+.engineering {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+.engineering article {
+  align-items: center;
+}
+
+.engineering article + article {
+  margin-top: clamp(3.5rem, 5vw, 4.5rem);
+}
+
+.engineering h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.engineering p {
+  max-width: 30em;
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.engineering .result {
+  font-weight: 600;
+}
+
+.engineering article a,
+.details a {
+  width: fit-content;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.engineering article a {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.engineering article a:hover,
+.details a:hover {
+  color: var(--line);
+}
+
+.stage {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  gap: 0.75rem 0.5rem;
+}
+
+.console .choices {
+  margin-top: 0;
+}
+
+/* Buttons are keys: they stand on an edge, and a chosen one stays pressed down.
+   Only shadow and transform change, so nothing around them moves. */
+.choices button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  background: var(--key);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.choices button,
+.primary,
+.page .send {
+  --edge-color: var(--key-edge);
+  --edge-size: 3px;
+
+  border-radius: 9px;
+  box-shadow: 0 var(--edge-size) 0 var(--edge-color);
+}
+
+.primary,
+.page .send {
+  --edge-color: var(--line-edge);
+  --edge-size: 4px;
+}
+
+.choices button:hover {
+  background: var(--key-hover);
+}
+
+.primary:hover,
+.page .send:hover {
+  background: var(--line-hover);
+}
+
+.choices button[aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: inset 0 3px 5px var(--sunk);
+  color: var(--paper);
+  transform: translateY(3px);
+}
+
+.choices button:active,
+.primary:active,
+.page .send:active {
+  box-shadow: 0 0 0 var(--edge-color);
+  transform: translateY(var(--edge-size));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choices button,
+  .primary,
+  .page .send {
+    transition: transform 0.09s ease-out, box-shadow 0.09s ease-out, background-color 0.12s;
+  }
+}
+
+.page button:focus-visible {
+  outline: 3px solid var(--line);
+  outline-offset: 3px;
+}
+
+.chain {
+  --link: clamp(0.75rem, 1.6vw, 1.5rem);
+
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--link);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+}
+
+.chain li {
+  display: grid;
+  position: relative;
+  padding: 1rem 0.875rem 1.25rem;
+  border: 5px solid var(--line);
+  border-radius: 6px;
+  align-content: start;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.chain strong {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.chain li + li::before {
+  position: absolute;
+  top: 1.5rem;
+  left: calc(-1 * var(--link) - 5px);
+  width: var(--link);
+  height: 5px;
+  background: var(--line);
+  content: "";
+}
+
+.chain [data-state="changed"] {
+  border-color: var(--stop);
+  color: var(--stop);
+}
+
+.chain [data-state="gone"] {
+  border-style: dashed;
+  border-color: var(--meant);
+  color: var(--ink-soft);
+}
+
+.chain [data-state="gone"]::before {
+  visibility: hidden;
+}
+
+.chain [data-broken]::before {
+  background: var(--stop) !important;
+}
+
+.chainMessage [data-wrong] {
+  color: var(--stop);
+  font-weight: 600;
+}
+
+@container (max-width: 34rem) {
+  /* the chain runs down instead of across */
+  .chain {
+    --link: 0.875rem;
+
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chain li {
+    padding: 0.75rem 1rem;
+    align-items: baseline;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+  }
+
+  .chain strong {
+    font-size: 1.375rem;
+  }
+
+  .chain li + li::before {
+    top: calc(-1 * var(--link) - 5px);
+    left: 1.25rem;
+    width: 5px;
+    height: var(--link);
+  }
+}
+
+.chainMessage {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.details {
+  row-gap: 2.25rem;
+  margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details a {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.details p {
+  max-width: 24em;
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.end p {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.45;
+}
+
+/* The same tests, version after version. Test names left, one column per version right. */
+.versions {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.versionGrid {
+  position: relative;
+
+  --names: calc((100% - 11 * var(--gap)) / 12 * 4 + 4 * var(--gap));
+}
+
+.versionKeys,
+.versionBand {
+  margin-left: var(--names);
+}
+
+.versionKeys {
+  position: relative;
+  display: grid;
+  margin-bottom: 0.75rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.versionKeys button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  margin-inline: clamp(0.125rem, 0.6vw, 0.5rem);
+  background: var(--key);
+  box-shadow: 0 3px 0 var(--key-edge);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.versionKeys button:hover {
+  background: var(--key-hover);
+}
+
+.versionKeys button[aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--paper);
+  transform: translateY(3px);
+}
+
+.versionBand {
+  position: absolute;
+  inset: 1rem 0 0;
+}
+
+.versionBand span {
+  display: block;
+  width: calc(100% / 6);
+  height: 100%;
+  border-radius: 9px;
+  background: var(--key);
+  transform: translateX(calc(var(--column) * 100%));
+}
+
+.versionRow {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+}
+
+.versionRow p {
+  margin: 0;
+  padding-right: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.versionRow svg {
+  display: block;
+  width: 100%;
+}
+
+.versionResult {
+  margin-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .versionBand span {
+    transition: transform 0.25s ease-out;
+  }
+}
+
+/* A second part inside a section */
+.subhead {
+  margin-top: clamp(4rem, 7vw, 6.5rem);
+}
+
+.subhead h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.subhead p {
+  max-width: 34em;
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.subhead + .gatewayGrid {
+  margin-top: clamp(2rem, 3.5vw, 3rem);
+}
+
+.paneTitle {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.page code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.note {
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+/* The steps of a skill: stops on a line that runs down */
+.gatewayGrid > .jobs {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  grid-column: 6 / -1;
+}
+
+.jobs ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs li {
+  position: relative;
+  padding: 0 0 1.25rem 2.25rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.jobs li::before {
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 4px solid var(--line);
+  border-radius: 50%;
+  content: "";
+}
+
+.jobs li:not(:last-child)::after {
+  position: absolute;
+  top: 1.375rem;
+  bottom: -0.25rem;
+  left: 0.4375rem;
+  width: 4px;
+  background: var(--line);
+  content: "";
+}
+
+.jobs li code {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.person {
+  max-width: 34em;
+  margin: 0.25rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--meant);
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.person strong {
+  display: block;
+  font-weight: 600;
+}
+
+/* What the agent wrote, and what is left of it in the database */
+.masking {
+  display: grid;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  gap: 2.25rem var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.message {
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.page .message {
+  margin: 0;
+}
+
+.message b {
+  white-space: nowrap;
+  color: var(--line);
+  font-weight: 600;
+}
+
+.message b[data-raw] {
+  color: var(--stop);
+}
+
+.masking .outcome,
+.masking .choices {
+  margin-top: 0;
+}
+
+.kept[data-gone] {
+  opacity: 0.18;
+  stroke: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kept {
+    transition: opacity 0.4s ease-out;
+  }
+}
+
+/* The articles, by topic */
+.articles {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.articles > div {
+  display: grid;
+  padding: clamp(1.75rem, 3vw, 2.5rem) 0;
+  border-top: 1px solid var(--meant);
+  column-gap: var(--gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.articles > div:last-child {
+  padding-bottom: 0;
+}
+
+.articles h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  grid-column: span 3;
+}
+
+.articles ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 1.75rem var(--gap);
+  grid-column: span 9;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+}
+
+.articles a {
+  position: relative;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.articles a:hover {
+  color: var(--line);
+}
+
+.articles a::after {
+  position: absolute;
+  inset: -0.625rem -0.25rem;
+  content: "";
+}
+
+.articles p {
+  margin: 0.375rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem var(--edge);
+  gap: 0.5rem 2rem;
+  font-size: 1.125rem;
+}
+
+.profile > a {
+  font-weight: 600;
+}
+
+.profile ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  gap: 1.75rem;
+  list-style: none;
+}
+
+.profile a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.profile li a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.profile a:hover {
+  color: var(--line);
+}
+
+/* One moment on load: the path is drawn, then the release gate drops in front of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .path {
+    animation: draw 2.2s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+    stroke-dasharray: 1;
+  }
+
+  .release {
+    animation: drop 0.3s 1.9s cubic-bezier(0.3, 0, 0.2, 1) both;
+    transform-box: fill-box;
+    transform-origin: top;
+  }
+
+  .verdict {
+    animation: show 0.3s 2.1s both;
+  }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes drop {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The attacks, by OWASP risk */
+.link,
+.also a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.link:hover,
+.also a:hover {
+  color: var(--line);
+}
+
+.risks {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.risks ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riskHead {
+  padding-bottom: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.riskHead > :nth-child(1),
+.risks li > :nth-child(1) {
+  grid-column: span 3;
+}
+
+.riskHead > :nth-child(2),
+.risks li > :nth-child(2) {
+  grid-column: span 5;
+}
+
+.riskHead > :nth-child(3),
+.risks li > :nth-child(3) {
+  grid-column: span 4;
+}
+
+.risks li {
+  padding: 1.375rem 0;
+  border-top: 1px solid var(--meant);
+}
+
+.risks p {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.risks .status {
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.risks .also {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.625rem;
+  gap: 0.25rem 1.25rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.risks .uncovered,
+.risks [data-status="Not covered"] h3 {
+  color: var(--ink-soft);
+}
+
+.cellLabel {
+  display: none;
+}
+
+.suspects {
+  margin-top: clamp(4rem, 8vw, 7rem);
+}
+
+.suspects h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+}
+
+.suspects p {
+  max-width: 26em;
+  margin: 0.75rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.suspects dl > div + div {
+  margin-top: 1.75rem;
+}
+
+.suspects dt {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.suspects dt span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.suspects dd {
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.suspects svg {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 0.5rem 0;
+}
+
+.passed,
+.failed {
+  fill: none;
+  stroke-width: 14;
+}
+
+.passed {
+  stroke: var(--line);
+}
+
+.failed {
+  stroke: var(--stop);
+}
+
+/* a larger area to touch, without moving the text */
+.also a,
+.engineering article a,
+.details a {
+  position: relative;
+}
+
+.also a::after,
+.engineering article a::after,
+.details a::after {
+  position: absolute;
+  inset: -0.625rem -0.25rem;
+  content: "";
+}
+
+.page ::selection {
+  background: var(--line);
+  color: var(--paper);
+}
+
+@media (max-width: 64rem) {
+  .intro > * {
+    grid-column: 1 / -1 !important;
+  }
+
+  .intro {
+    row-gap: 2rem;
+  }
+
+  .intro h1 {
+    font-size: clamp(2.375rem, 9.5vw, 6rem);
+  }
+}
+
+@media (max-width: 52rem) {
+  .intro {
+    padding-top: 3rem;
+  }
+
+  .compare > *,
+  .attack > *,
+  .gatewayGrid > *,
+  .end > *,
+  .suspects > *,
+  .engineering article > *,
+  .details > *,
+  .stepPanel > *,
+  .pipeline > *,
+  .risks li > *,
+  .articles > div > * {
+    grid-column: 1 / -1 !important;
+  }
+
+  .compare,
+  .attack,
+  .gatewayGrid,
+  .end,
+  .engineering article,
+  .stepPanel,
+  .pipeline,
+  .suspects {
+    row-gap: 2.5rem;
+  }
+
+  .reasons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decisions > * {
+    grid-column: span 6;
+  }
+
+  .articles > div {
+    row-gap: 1.5rem;
+  }
+
+  .articles ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .masking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .versionGrid {
+    --names: 0px;
+  }
+
+  .versionRow {
+    padding-top: 0.875rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .versionRow p {
+    padding: 0;
+  }
+
+  .versionBand {
+    display: none;
+  }
+
+  .versionKeys button {
+    font-size: 1.0625rem;
+  }
+
+  .wide,
+  .riskHead {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+    box-sizing: border-box;
+    max-width: 28rem;
+    padding-inline: var(--edge);
+  }
+
+  .tall .label,
+  .tall .wrong {
+    font-size: 17px;
+  }
+
+  .tall .block {
+    font-size: 34px;
+  }
+
+  .recorded div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .risks li {
+    row-gap: 0.875rem;
+  }
+
+  .risks .also {
+    row-gap: 1.25rem;
+  }
+
+  .cellLabel {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+  }
+
+  /* panels reach a little further out, so the drawings in them stay readable */
+  .panel {
+    margin-inline: -0.75rem;
+    padding: 1.5rem 0.75rem;
+  }
+
+  /* a small screen shows a smaller part, so it stays readable */
+  .crop {
+    aspect-ratio: 5 / 4;
+  }
+
+  .crop img {
+    width: calc(100% * 170 / var(--w));
+  }
+
+  /* two rows of three stops */
+  .steps {
+    row-gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .steps li:nth-child(3)::before {
+    display: none;
+  }
+
+  .pipeline pre {
+    padding: 1.25rem 1rem;
+    font-size: 0.8125rem;
+  }
+}

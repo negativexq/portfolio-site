@@ -78,7 +78,7 @@ export const agentReliabilityControls = [
   ["Did an MCP server change a tool in production?", "The agent gets the tool descriptions a person has read, from a lock file. A tool its server now describes differently is refused and opens a finding.", "docs/adr/0039-tool-definitions-a-person-has-read.md"],
   ["Does a limit hold with several gateways?", "They share what a session has done, under a lock. Two that counted for themselves gave a second refund in 60 of 60 sessions; sharing, 0 of 60. Gateways that do not share open a finding.", "docs/adr/0041-several-gateways-one-session.md"],
   ["Can an agent approve its own release with an API key?", "Not with a new key: only one its member made for signing can, and the key list shows which. Keys from before this rule keep what they could do.", "docs/adr/0043-a-key-does-not-sign.md"],
-  ["Can someone take the signing key along?", "Not if it stays in Vault or OpenBao, which signs without giving it out. Tested against a stand-in so far, not a real vault.", "docs/adr/0042-signing-keys-that-stay-in-a-vault.md"],
+  ["Can someone take the signing key along?", "Not if it stays in Vault or OpenBao, which signs without giving it out. Tried against a real OpenBao server; HashiCorp Vault itself has not been tried.", "docs/adr/0042-signing-keys-that-stay-in-a-vault.md"],
   ["Did anyone touch a record nobody should read?", "A honey record planted in production data opens a critical finding at the first contact, with no monitor and no sampling.", "docs/adr/0038-honey-records-in-production.md"],
   ["Who changed what on the platform?", "A hash-chained audit log, signed once a key is set, that can be verified offline against a checkpoint kept elsewhere.", "docs/guides/audit-log.md"],
 ] as const;
