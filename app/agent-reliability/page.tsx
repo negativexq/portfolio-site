@@ -15,11 +15,9 @@ const shareTitle = "AgentReliability: the reply was fine, the refund was not";
 const shareText = "Tests what an AI agent really did, blocks unsafe versions and guards its tool calls in production.";
 const shareImage = { url: "/agent-reliability/share.png", width: 1200, height: 630, alt: "The path of a refund goes around the approval gate and ends at the closed release gate: Blocked." };
 
-// A draft. Not linked from anywhere and not indexed.
 export const metadata: Metadata = {
   title: { absolute: "AgentReliability" },
   description: "AgentReliability tests what an AI agent really did, blocks unsafe versions and guards its tool calls in production.",
-  robots: { index: false, follow: false },
   alternates: { canonical: "/agent-reliability" },
   openGraph: { type: "website", url: "/agent-reliability", siteName: profile.name, title: shareTitle, description: shareText, images: [shareImage] },
   twitter: { card: "summary_large_image", title: shareTitle, description: shareText, images: [shareImage] },

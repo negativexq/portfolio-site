@@ -63,6 +63,7 @@ export function AgentReliabilityCaseStudy({ project }: { project: Project }) {
         <p className="project-detail-summary">{project.summary}</p>
         <div className="modelops-hero-actions">
           <a className="button button-primary" href={project.githubUrl} target="_blank" rel="noreferrer">View repository <ArrowUpRight aria-hidden="true" size={15} /></a>
+          <Link className="text-link" href="/agent-reliability">See how it works</Link>
           <a className="text-link" href="#workflow">See a release blocked</a>
         </div>
         <MetricGrid metrics={project.heroMetrics ?? []} />

@@ -17,12 +17,13 @@ const routeLastModified = {
   writing: "2026-12-16",
   resume: "2026-11-20",
   recruiters: "2026-12-16",
+  agentReliability: "2026-12-24",
   projectCaseStudies: "2026-11-20",
 } as const;
 
 // Per case study, the latest commit that changed what the page says.
 const projectLastModified: Record<string, string> = {
-  "agent-reliability-platform": "2026-12-16",
+  "agent-reliability-platform": "2026-12-24",
   "agentic-customer-service-platform": "2026-12-16",
   "customer-journey-composer": "2026-12-16",
   "smart-campaign-composer": "2026-12-16",
@@ -47,6 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/writing`, lastModified: routeLastModified.writing, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/resume`, lastModified: routeLastModified.resume, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/recruiters`, lastModified: routeLastModified.recruiters, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE_URL}/agent-reliability`, lastModified: routeLastModified.agentReliability, changeFrequency: "monthly", priority: 0.8 },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
