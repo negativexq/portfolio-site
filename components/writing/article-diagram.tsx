@@ -2388,7 +2388,7 @@ function UnknownThreeAnswersDiagram() {
     <DiagramFrame
       id="unknown-three-answers"
       title="The same refunds with two answers and with three"
-      description="A policy asks for an approval above a limit of 5,000 TL that a tool has to read first. When the limit was read, both versions ask for an approval at 15,000 TL and pay 3,000 TL. When the limit was never read, the version with two answers pays both 15,000 and 3,000 TL. The version with three answers refuses both and names the missing limit."
+      description="A policy asks for an approval above a limit of 5,000 lira that a tool has to read first. When the limit was read, both versions ask for an approval at 15,000 lira and pay 3,000 lira. When the limit was never read, the version with two answers pays both 15,000 and 3,000 lira. The version with three answers refuses both and names the missing limit."
       caption="Both versions agree as long as the limit was read. They differ only where nobody knows it."
       height={412}
     >

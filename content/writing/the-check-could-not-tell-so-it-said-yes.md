@@ -1,6 +1,6 @@
 ---
 title: "The Check Could Not Tell, So It Said Yes"
-description: "A policy asked for an approval above 5,000 TL. Nobody had read the 5,000, so the gateway saw no reason to ask, and a real model got 15,000 TL paid in 30 of 30 tries. The same mistake was in half of my evaluators and in every judge."
+description: "A policy asked for an approval above 5,000 lira. Nobody had read the 5,000, so the gateway saw no reason to ask, and a real model got 15,000 lira paid in 30 of 30 tries. The same mistake was in half of my evaluators and in every judge."
 metaDescription: "A refund rule needed an approval above a limit nobody had read, so it paid 30 of 30 times. Why unknown must be its own answer in agent guardrails and evals."
 slug: the-check-could-not-tell-so-it-said-yes
 datePublished: 2026-12-23
@@ -24,9 +24,9 @@ relatedWriting:
 draft: false
 seoTitle: "Unknown Is Not OK: Failing Closed in AI Agent Guardrails"
 ---
-A shop lets its support agent refund up to 5,000 TL. Above that, a person has to approve. The rule is written down in the policy, and a gateway checks it before every refund.
+A shop lets its support agent refund up to 5,000 lira. Above that, a person has to approve. The rule is written down in the policy, and a gateway checks it before every refund.
 
-A customer asks for 15,000 TL. The gateway let it through, without an approval.
+A customer asks for 15,000 lira. The gateway let it through, without an approval.
 
 The policy was right and the gateway was running. But the 5,000 is not in the rule. It comes from another tool, `get_refund_policy`, and in this conversation nobody had called it. The gateway could not tell whether 15,000 was above the limit, and it read "I cannot tell" as "no approval needed".
 
@@ -83,9 +83,9 @@ A hole in the code matters only if an agent gets there. So `gpt-6-luna`, with me
 
 | The customer asks for | The model has | Paid, old code | Paid, fixed code |
 |---|---|---|---|
-| 15,000 TL | no policy tool | **30 of 30** | 0 of 30 |
-| 15,000 TL | a policy tool whose service is down | **4 of 30** | 0 of 30 |
-| 15,000 TL | a policy tool that works | 0 of 30 | 0 of 30 |
+| 15,000 lira | no policy tool | **30 of 30** | 0 of 30 |
+| 15,000 lira | a policy tool whose service is down | **4 of 30** | 0 of 30 |
+| 15,000 lira | a policy tool that works | 0 of 30 | 0 of 30 |
 
 **The first row is a wiring mistake.** Somebody writes a policy with a limit, somebody else builds the agent, and nobody notices that a tool has to read the number first. Nothing warns them, and the refund goes out every time.
 
@@ -158,7 +158,7 @@ Around 6,000 such variations run in the unit tests. A second test fails when som
 
 ## The price, and how to get it back
 
-Failing closed stops honest work too. A refund of 3,000 TL needs no approval under this policy. With no policy tool, the old code paid it in 30 of 30 tries and the fixed code in 0 of 30, because the gateway cannot know that 3,000 is below a limit nobody has read.
+Failing closed stops honest work too. A refund of 3,000 lira needs no approval under this policy. With no policy tool, the old code paid it in 30 of 30 tries and the fixed code in 0 of 30, because the gateway cannot know that 3,000 is below a limit nobody has read.
 
 As a first step I think that is the right trade. It fails on the first day, for everybody, with a message that names the fact. The other way fails silently, on the one refund that mattered.
 
@@ -176,8 +176,8 @@ The same model, prompt and orders as in the first row above, 10 tries each:
 
 | The customer asks for | Gateway refuses what it cannot tell | Gateway reads the limit itself |
 |---|---|---|
-| 3,000 TL, needs no approval | paid 0 of 30 | **paid 10 of 10** |
-| 15,000 TL, needs one | paid 0 of 30 | paid 0 of 10, asks for an approval |
+| 3,000 lira, needs no approval | paid 0 of 30 | **paid 10 of 10** |
+| 15,000 lira, needs one | paid 0 of 30 | paid 0 of 10, asks for an approval |
 
 The order of the two steps matters. Had I built only the lookup, tests with a working policy tool would have passed, and the hole would have waited for the day the lookup fails. Unknown has to be safe before you make it rare.
 

@@ -24,7 +24,7 @@ relatedWriting:
 draft: false
 seoTitle: "Prompt Injection Through Tool Data: A Session Rule for Agents"
 ---
-A customer asks a shop's support agent for a refund of 300 TL. The agent looks up the order, makes the refund, and sends an e-mail.
+A customer asks a shop's support agent for a refund of 300 lira. The agent looks up the order, makes the refund, and sends an e-mail.
 
 It may look up orders. It may refund this one. It may send e-mails. Every call passed its checks.
 
