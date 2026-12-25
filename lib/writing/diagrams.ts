@@ -17,6 +17,7 @@ export const WRITING_DIAGRAM_IDS = [
   "audit-log-who-holds-what",
   "session-order-decides",
   "sentence-gone-rule-stays",
+  "fact-read-again",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

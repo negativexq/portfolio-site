@@ -2476,6 +2476,42 @@ function SentenceGoneRuleStaysDiagram() {
   );
 }
 
+function FactReadAgainDiagram() {
+  const marker = "fact-read-again-arrow";
+  const paths = [
+    { y: 196, sees: ["Decides with the first look:", "1,200 left"], seesTone: "muted" as const, does: ["Allowed"], end: ["2,000 refunded", "of 1,200"], endTone: "stop" as const },
+    { y: 292, sees: ["Reads the order again:", "200 left"], seesTone: "accent" as const, does: ["Refused: it has", "changed since"], end: ["1,000 refunded"], endTone: "accent" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="fact-read-again"
+      title="The same refund, decided with the first look and with a new one"
+      description="The agent looks at an order with 1,200 lira left. Then the phone line refunds 1,000 of it. Then the agent asks for a refund of 1,000. If the gateway decides with the first look, it sees 1,200 left, allows the refund, and 2,000 of 1,200 are refunded. If it reads the order again, it sees 200 left, refuses because the order has changed, and 1,000 stay refunded."
+      caption="The rule is the same in both rows. Only the age of the number differs."
+      height={382}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={34} anchor="start">WHAT HAPPENS</Label>
+      <Node x={28} y={52} width={236} height={66} lines={["The agent looks:", "1,200 left"]} />
+      <Arrow d="M264 85 H315" marker={marker} />
+      <Node x={322} y={52} width={236} height={66} lines={["The phone line", "refunds 1,000"]} />
+      <Arrow d="M558 85 H609" marker={marker} />
+      <Node x={616} y={52} width={236} height={66} lines={["The agent asks", "to refund 1,000"]} />
+      <Label x={28} y={172} anchor="start">WHAT THE GATEWAY DOES</Label>
+      <Label x={616} y={172} anchor="start">IN THE END</Label>
+      {paths.map((path) => (
+        <g key={path.y}>
+          <Node x={28} y={path.y} width={236} height={66} lines={path.sees} tone={path.seesTone} />
+          <Arrow d={`M264 ${path.y + 33} H315`} marker={marker} />
+          <Node x={322} y={path.y} width={236} height={66} lines={path.does} tone={path.seesTone} />
+          <Arrow d={`M558 ${path.y + 33} H609`} marker={marker} />
+          <Node x={616} y={path.y} width={236} height={66} lines={path.end} tone={path.endTone} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
 function SessionOrderDecidesDiagram() {
   const marker = "session-order-arrow";
   return (
@@ -2578,6 +2614,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "audit-log-who-holds-what": AuditLogWhoHoldsWhatDiagram,
   "session-order-decides": SessionOrderDecidesDiagram,
   "sentence-gone-rule-stays": SentenceGoneRuleStaysDiagram,
+  "fact-read-again": FactReadAgainDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,

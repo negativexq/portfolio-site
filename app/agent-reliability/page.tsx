@@ -297,6 +297,7 @@ const articles = [
     ["agent-contracts-compile-guardrails-into-tests", "One Rule, Five Copies", "Tests and the release gate, made from the rule itself."],
     ["mutation-testing-agent-evaluation-suites", "Testing the Tests", "Breaking the agent on purpose, to see if the tests notice."],
     ["two-chats-one-refund", "Two Chats, One Refund", "The double payment that no test of a single chat can find."],
+    ["the-order-was-fine-when-the-agent-looked", "The Order Was Fine When the Agent Looked", "A second refund, because the check used an old look at the order."],
     ["chaos-testing-an-ai-agent", "The Refund Committed, Then the Agent Timed Out", "Three refund agents under the same twelve faults."],
     ["a-judge-that-never-saw-the-result", "A Judge That Never Saw the Result", "Why an AI judge failed answers that matched the data."],
   ]],
