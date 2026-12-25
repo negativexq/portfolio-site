@@ -135,6 +135,6 @@ There is one more reason to do both. With the whole policy in its prompt, the ag
 - **Twelve is a small number**, and I wrote those twelve requests knowing what the rules can do. The 95% intervals are 1 to 35% for 1 of 12, 65 to 99% for 11 of 12, and up to 24% for none.
 - **One model, and nobody attacked it.** Another model may keep to its instructions better or worse.
 - **The rules believe the sign-in.** In this shop a name and a zip code are enough. Whoever knows yours is you. A real one needs a login behind it.
-- **The calls went to the rule engine directly**, the same one the gateway uses, and the shop's data was read fresh for each call. A gateway keeps what it has read and can miss a change.
+- **The calls went to the rule engine directly**, the same one the gateway uses, and the shop's data was read fresh for each call. When I measured this, the gateway kept what it had read and could miss a change. It can now [read it again before one](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0049-facts-read-again-before-a-change.md).
 
 The [measurement](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/tau2-model.md), the [plan](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/tau2-model-plan.md) and [every conversation](https://github.com/negativexq/agent-reliability-platform/blob/main/scripts/perf/results/tau2-model.json) are in the repository.
