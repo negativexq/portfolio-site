@@ -4,6 +4,7 @@ description: "A shop did not change an address, and its tool returned an empty a
 metaDescription: "A tool changed nothing and answered {}. A real model told 10 of 10 customers it was done. Why an answer is not proof, and where to say what done means."
 slug: the-tool-answered-nothing-had-happened
 datePublished: 2026-12-29
+dateModified: 2026-12-30
 category: Agent Reliability
 tags:
   - AI Agents
@@ -81,7 +82,7 @@ change_address:
 
 `{address}` is the address that the call asked for. If the tool's answer shows it, the work is done. Every other answer leaves the call open: an empty one, a renamed field, a state that nobody thought of. Open is neither a yes nor a no.
 
-The second half says where to look when the answer is not enough.
+The second half says where to look when the answer is not enough. I measured with this version, and it has a mistake: for a parcel, the order is the wrong place to look. The corrected version is below, under "The record that the next step reads".
 
 ## True, and no help
 
@@ -125,12 +126,39 @@ This small case is the reason why the whole platform exists. An agent that refun
 
 The agent may write the sentence. It does not get to be the evidence for it.
 
+## The record that the next step reads
+
+The day after I published this, a reader pointed at a hole in the example above. If the label is already printed, the order shows the new street and the parcel still goes to the old one.
+
+I tried it, without a model this time: a small shop, the gateway, and 40 address changes with the label already printed. In half of them the tool answered `{}`, in the other half it returned the updated order. With the example above the gateway said "done" in 40 of 40, and all 40 parcels were going to the old address. The order did have the new one. The warehouse just does not read the order.
+
+Looking at the parcel instead was not enough. When the tool returned the updated order, its answer already seemed to show the work, so nobody looked at the parcel: wrong in 20 of 20. So the definition can now say that only the record decides:
+
+```yaml
+change_address:
+  reconcile:
+    tool: lookup_shipment
+    args: {order_id: order_id}
+    found: id
+    status:
+      field: address
+      done: ["{address}"]
+      failed_if: {field: label_printed, one_of: ["true"]}
+    decides: true
+```
+
+With `decides`, no answer of the tool counts as done by itself. With `failed_if`, an old address on a printed label is a no, and the agent hears that the work was not done and that trying again does not help. In the same 40 cases the gateway said "done" in none. In 40 more without a printed label it said it in all, and it was true.
+
+The order and the parcel still show two different addresses after such a no, and a person has to put that right. So it is better to refuse the change before it goes out. The gateway can do that too, by reading the parcel first. Then only a label that is printed in the moment between slips through, and the look afterwards catches it.
+
+What the gateway cannot know is which record is the right one. Choose the record that the next step reads. The warehouse reads the parcel and not the order. The salary run reads the payroll and not the HR form.
+
 ## If you have no gateway
 
 - **Let a tool that changes something say what it is now.** `{"address": "…"}` is one line, and it was enough for the model to notice.
 - **Put the state into the text.** `"status": "pending"` reaches the model. A 202 does not.
 - **Tell the agent what to do with a silent answer.** Two sentences in the prompt, one of them "Say that something is done only when a tool's answer shows it", took the false replies from 10 of 10 to 0 of 10. None of those ten agents looked at the order, though, so ask for that too.
-- **In a test, compare the reply with the record.** That a tool completed does not say what it did.
+- **In a test, compare the reply with the record that the next step reads.** That a tool completed does not say what it did.
 
 The opposite case is an answer that gets lost: there [the write may have succeeded](/writing/the-write-may-have-succeeded), and nobody heard of it. Both end with the same question. What does the record say?
 
@@ -142,4 +170,4 @@ The opposite case is an answer that gets lost: there [the write may have succeed
 - **Some conversations are missing.** 10 of the 40 in which the gateway only says that the call is open did not finish in the first run, and 2 of the 20 with the sentence about 202.
 - **A record is not the call.** If the address is already the right one, the record says "done", whoever wrote it. To know whether one certain refund was made, look it up by its key.
 
-The measurements of the [empty answer](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/claims-model.md) and of [accepted work](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/accepted-work-model.md), and the decisions about [what an answer shows](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0054-a-tools-answer-shows-that-the-work-is-done.md), [looking first](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0055-the-gateway-looks-before-it-answers.md) and [work that is done later](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0051-work-that-is-done-later.md) are in the repository.
+The measurements of the [empty answer](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/claims-model.md) and of [accepted work](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/research/accepted-work-model.md), and the decisions about [what an answer shows](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0054-a-tools-answer-shows-that-the-work-is-done.md), [looking first](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0055-the-gateway-looks-before-it-answers.md), [which record decides](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0063-the-record-the-next-step-reads.md) and [work that is done later](https://github.com/negativexq/agent-reliability-platform/blob/main/docs/adr/0051-work-that-is-done-later.md) are in the repository.
