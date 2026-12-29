@@ -2512,6 +2512,36 @@ function FactReadAgainDiagram() {
   );
 }
 
+function DoneWithNothingBehindItDiagram() {
+  const marker = "done-nothing-arrow";
+  const parts = [
+    { x: 28, name: "THE TOOL", lines: ["answers", "200 and {}"], tone: "muted" as const },
+    { x: 242, name: "THE GATEWAY", lines: ["signs:", "completed, 200"] },
+    { x: 456, name: "THE MODEL", lines: ["says: “It has", "been changed.”"], tone: "stop" as const },
+    { x: 670, name: "THE CHECK", lines: ["finds a completed", "call: passed"], tone: "stop" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="done-with-nothing-behind-it"
+      title="Four parts pass on a yes that nobody gave"
+      description="The tool answers 200 with an empty object. The gateway signs a completed call with status 200. The model says that the address has been changed. The check finds a completed call and passes the reply. Below them stands the order, which still has the old address, and which nobody asked."
+      caption="Each part leans on the one before it. Only the order knows, and it was not asked."
+      height={266}
+    >
+      <ArrowMarker id={marker} />
+      {parts.map((part, index) => (
+        <g key={part.name}>
+          <Label x={part.x} y={34} anchor="start">{part.name}</Label>
+          <Node x={part.x} y={50} width={182} height={66} lines={part.lines} tone={part.tone} />
+          {index ? <Arrow d={`M${part.x - 32} 83 H${part.x - 7}`} marker={marker} /> : null}
+        </g>
+      ))}
+      <Label x={28} y={164} anchor="start">THE ORDER</Label>
+      <Node x={28} y={180} width={824} height={58} lines={["still has the old address, and nobody asked"]} tone="accent" />
+    </DiagramFrame>
+  );
+}
+
 function EmptyAnswerThreeWaysDiagram() {
   const marker = "empty-answer-arrow";
   const paths = [
@@ -2654,6 +2684,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "sentence-gone-rule-stays": SentenceGoneRuleStaysDiagram,
   "fact-read-again": FactReadAgainDiagram,
   "empty-answer-three-ways": EmptyAnswerThreeWaysDiagram,
+  "done-with-nothing-behind-it": DoneWithNothingBehindItDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,

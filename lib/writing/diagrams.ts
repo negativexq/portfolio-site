@@ -19,6 +19,7 @@ export const WRITING_DIAGRAM_IDS = [
   "sentence-gone-rule-stays",
   "fact-read-again",
   "empty-answer-three-ways",
+  "done-with-nothing-behind-it",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",
