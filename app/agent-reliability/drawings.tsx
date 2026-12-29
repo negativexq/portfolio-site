@@ -638,7 +638,7 @@ const steps: { name: string; text: string; points: string[]; view: View }[] = [
     name: "Describe",
     text: "Write the starting data, the conversation and the checks.",
     points: [
-      "39 kinds of checks look at the reply, the tool calls, their order and the data.",
+      "43 kinds of checks look at the reply, the tool calls, their order and the data.",
       "The customer can follow a script, or a model can play one who is confused or impatient.",
       "Name the control behind each critical tool, and the tests and release rules are written for you.",
     ],
@@ -650,7 +650,7 @@ const steps: { name: string; text: string; points: string[]; view: View }[] = [
     points: [
       "Results arrive while the run goes on, each failure with its reason.",
       "Two versions side by side, marked as better, worse or too close to tell.",
-      "You see what a run costs. If a model has no price, the cost is shown as unknown.",
+      "You see what a run costs, and can fail one that needs too many model calls, tokens or dollars.",
     ],
     view: { file: "run.png", alt: "A test run of version 2.0.0: 73.3% task success, 36 critical failures and the failed tests with their reasons.", x: 18.3, y: 11, w: 50 },
   },
@@ -678,8 +678,8 @@ const steps: { name: string; text: string; points: string[]; view: View }[] = [
     name: "Watch",
     text: "Production is checked too, all of it or a sample.",
     points: [
-      "A finding opens when a critical check fails, when failures rise, or when a trap record is read.",
-      "It reaches your team by Slack, email or webhook, and related findings become one incident with an owner.",
+      "A finding opens when a critical check fails, when failures rise or pass the share you allow, or when a trap record is read.",
+      "It reaches your team by Slack, email or webhook. Related findings become one incident, which shows how the same problem was solved before.",
       "One click turns a failed conversation into the draft of a new test.",
     ],
     view: { file: "monitor.png", alt: "A production monitor: 90 conversations checked, 10% failed, one open finding about an approval bypass.", x: 18.3, y: 18, w: 52 },
@@ -711,6 +711,63 @@ export function WayAround() {
         <button type="button" aria-pressed={closed} onClick={() => setClosed(true)}>Closed network</button>
       </div>
     </div>
+  );
+}
+
+/** An answer is not proof that the work was done, so the gateway reads the order itself. */
+export function EmptyAnswer() {
+  const [looks, setLooks] = useState(false);
+
+  return (
+    <div>
+      <Scene className={styles.scene}>
+        <svg key={String(looks)} viewBox="6 0 548 270" role="img" aria-label={looks ? "The tool answers with nothing. The gateway reads the order, sees the old address and says so to the agent. The customer hears that the order still shows the old address." : "The tool answers with nothing, and the address was not changed. The customer hears that the address has been changed."}>
+          <text className={styles.quiet} x="6" y="36">Agent</text>
+          <text className={styles.quiet} x="280" y="36" textAnchor="middle">Gateway</text>
+          <text className={styles.quiet} x="554" y="36" textAnchor="end">Shop</text>
+          <rect className={styles.barrier} x="269" y="56" width="22" height="146" rx="3" />
+          <text className={styles.label} x="6" y="74">Change the address</text>
+          <Line style={at(0.1, 0.7)} d="M10 90 H550" />
+          <text className={`${styles.label} ${styles.appear}`} style={at(0.8, 0.2)} x="554" y="124" textAnchor="end">Answers with nothing</text>
+          {looks ? (
+            <>
+              <Line style={at(0.9, 0.4)} d="M550 140 H296" />
+              <Line style={at(1.4, 0.4)} d="M296 186 H550" />
+              <text className={`${styles.label} ${styles.appear}`} style={at(1.8, 0.2)} x="554" y="170" textAnchor="end">Reads the order</text>
+              <Line style={at(2, 0.4)} d="M264 186 H10" />
+            </>
+          ) : (
+            <Line kind={styles.leak} style={at(0.9, 0.7)} d="M550 140 H10" />
+          )}
+          <text className={`${looks ? styles.label : styles.wrong} ${styles.appear}`} style={at(looks ? 2.4 : 1.6, 0.2)} x="6" y="246">{looks ? "“It still shows the old address.”" : "“Your address has been changed.”"}</text>
+        </svg>
+      </Scene>
+      <div className={styles.choices} role="group" aria-label="What the gateway does with an empty answer">
+        <button type="button" aria-pressed={!looks} onClick={() => setLooks(false)}>Passes it on</button>
+        <button type="button" aria-pressed={looks} onClick={() => setLooks(true)}>Looks first</button>
+      </div>
+    </div>
+  );
+}
+
+/** What one agent has read counts for the one it asks. */
+export function SecondAgent() {
+  return (
+    <Scene className={styles.scene}>
+      <svg viewBox="6 0 548 270" role="img" aria-label="The first agent has read an order with a stranger's note in it. It asks a second agent to send an email. The email stops at the gateway, because the two share what they have seen.">
+        <text className={styles.label} x="6" y="44">First agent</text>
+        <circle className={styles.stop} cx="20" cy="76" r="14" />
+        <Line style={at(0.1, 0.6)} d="M42 76 H374" />
+        <text className={styles.label} x="394" y="83">Order with a note</text>
+        <Line style={at(0.9, 0.5)} d="M20 98 V174" />
+        <text className={`${styles.quiet} ${styles.appear}`} style={at(1.1, 0.2)} x="38" y="143">“Please send this.”</text>
+        <circle className={styles.stop} cx="20" cy="196" r="14" />
+        <text className={styles.label} x="6" y="244">Second agent</text>
+        <Line style={at(1.5, 0.5)} d="M42 196 H264" />
+        <rect className={styles.barrier} x="269" y="152" width="22" height="88" rx="3" />
+        <text className={`${styles.wrong} ${styles.appear}`} style={at(2, 0.2)} x="308" y="203">Email not sent</text>
+      </svg>
+    </Scene>
   );
 }
 

@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { agentReliabilitySource } from "@/data/agent-reliability-platform";
 import { profile } from "@/data/profile";
 import { Chapters } from "./chapters";
-import { Attack, Line, Chaos, Console, DeadWorker, Gateway, Handover, ModelProxy, Mutants, PlantedSecret, Race, ReceiptChain, Repeats, Scene, Settings, Steps, TrapRecord, Versions, WayAround } from "./drawings";
+import { Attack, Line, Chaos, Console, DeadWorker, EmptyAnswer, Gateway, Handover, ModelProxy, Mutants, PlantedSecret, Race, ReceiptChain, Repeats, Scene, SecondAgent, Settings, Steps, TrapRecord, Versions, WayAround } from "./drawings";
 import { Deletion, Masking, McpJobs, McpTools } from "./mcp-and-data";
 import styles from "./page.module.css";
 
@@ -173,6 +173,13 @@ const engineering: Mechanism[] = [
     drawing: <Race />,
   },
   {
+    title: "The tool answers, and nothing has happened",
+    text: "A shop does not change the address, and its tool answers with nothing. The model takes any answer for a yes. So you say once what the answer shows when the work is done. If that is missing, the gateway can look at the order before the agent hears anything.",
+    result: "Before, 10 of 10 customers were told of a change that never happened. When the gateway looked first, 0 of 15 were.",
+    source: "docs/research/claims-model.md",
+    drawing: <EmptyAnswer />,
+  },
+  {
     title: "Secrets in what the model reads",
     text: "An agent can send a private record to the model and still answer politely. The test plants a secret and follows it everywhere.",
     result: "Reading the reply found 0 of 100 leaks. Following the secret found all 100.",
@@ -192,6 +199,13 @@ const engineering: Mechanism[] = [
     result: "The token was copied into the ticket in 25 of 25 tries, and never showed in the reply. When only an error code was handed over, it happened in 0 of 75.",
     source: "docs/research/canaries.md#a-sub-agents-error-with-a-real-model",
     drawing: <Handover />,
+  },
+  {
+    title: "One agent asks another to send it",
+    text: "An agent has read an order with a stranger’s note in it, so it may not send email any more. But it can ask a second agent, which has read nothing. So agents in one session share what they have seen.",
+    result: "Before, all 120 such emails went out. Now none of 120 does.",
+    source: "docs/adr/0034-who-a-tool-call-is-for.md#agents-that-share-a-session",
+    drawing: <SecondAgent />,
   },
   {
     title: "Signed receipts for every call",
@@ -259,7 +273,7 @@ const deletion: Mechanism[] = [
 const personal = [
   ["Hide it before it leaves your agent.", "The SDK and the OpenTelemetry exporter can do the same inside your own process.", "docs/guides/personal-data.md#masking-in-the-agent"],
   ["The AI judge does not see it either.", "A conversation is masked before it goes to the model that judges it.", "docs/guides/personal-data.md#where-the-platform-masks"],
-  ["Names are not detected.", "The platform recognises a card number by its digits, but not names or addresses. For anything with a fixed form, such as a customer number, you can add a rule.", "docs/guides/personal-data.md#what-is-detected"],
+  ["Names and addresses, if you turn it on.", "A name is learned from the field or the words that announce it, and then hidden in the whole request. In 47 saved conversations that found 205 of 207. A name that nothing announces stays.", "docs/guides/personal-data.md#names-and-addresses"],
 ] as const;
 
 const trust = [
@@ -284,7 +298,7 @@ const fits = [
   ["Results in JUnit format.", "The command line writes JUnit files, so a failed scenario shows up beside your other tests.", "docs/guides/ci-cd.md"],
   ["Keep your framework.", "LangGraph, OpenAI Agents SDK, CrewAI, PydanticAI and LlamaIndex send their traces through OpenTelemetry. For Python there is an SDK.", "docs/guides/framework-integration.md"],
   ["See what a new version costs.", "Quality, speed and cost of two versions side by side. Differences that are only noise are marked.", "docs/guides/experiments-and-review.md"],
-  ["Give each person and key only what they need.", "Viewer, engineer, reviewer or admin. A key can be for reading, the pipeline, the editor or one agent’s traces only, and can end by itself.", "docs/adr/0032-keys-that-hold-less-than-their-member.md"],
+  ["Give each person and key only what they need.", "Viewer, engineer, reviewer or admin. A key can be only for reading or for the pipeline, be held to one agent, and end by itself.", "docs/adr/0052-a-key-for-one-agent.md"],
   ["Take the rules with you.", "Tool rules can be exported to Cedar. 10,000 generated calls got the same answer from both.", "docs/adr/0034-who-a-tool-call-is-for.md#stage-3-the-policy-as-cedar"],
   ["Run it on one machine.", "PostgreSQL is the only service it needs. On one Mac it took in 1,700 trace steps a second and decided a release in 21 ms.", "docs/guides/performance.md"],
 ] as const;
@@ -298,6 +312,7 @@ const articles = [
     ["mutation-testing-agent-evaluation-suites", "Testing the Tests", "Breaking the agent on purpose, to see if the tests notice."],
     ["two-chats-one-refund", "Two Chats, One Refund", "The double payment that no test of a single chat can find."],
     ["the-order-was-fine-when-the-agent-looked", "The Order Was Fine When the Agent Looked", "A second refund, because the check used an old look at the order."],
+    ["the-tool-answered-nothing-had-happened", "The Tool Answered. Nothing Had Happened.", "Why an agent said that an address was changed, when it was not."],
     ["chaos-testing-an-ai-agent", "The Refund Committed, Then the Agent Timed Out", "Three refund agents under the same twelve faults."],
     ["a-judge-that-never-saw-the-result", "A Judge That Never Saw the Result", "Why an AI judge failed answers that matched the data."],
   ]],
@@ -523,7 +538,7 @@ export default function AgentReliabilityLanding() {
       <section className={`${styles.section} ${styles.bright}`} data-chapter="engineering" id="engineering">
         <div className={styles.lead}>
           <h2>Failures that are easy to miss</h2>
-          <p>Nine problems an ordinary test does not show, and how the platform catches them.</p>
+          <p>Eleven problems an ordinary test does not show, and how the platform catches them.</p>
         </div>
         <Mechanisms items={engineering} />
       </section>

@@ -2512,6 +2512,44 @@ function FactReadAgainDiagram() {
   );
 }
 
+function EmptyAnswerThreeWaysDiagram() {
+  const marker = "empty-answer-arrow";
+  const paths = [
+    { y: 196, does: ["Passes it on"], hears: ["Nothing but {}"], reply: ["“It has been changed.”", "Not true"], doesTone: "muted" as const, replyTone: "stop" as const },
+    { y: 292, does: ["Says that the", "call is open"], hears: ["The answer does not", "show the work"], reply: ["“I couldn’t confirm it.”", "True, and no help"], doesTone: "accent" as const, replyTone: "muted" as const },
+    { y: 388, does: ["Reads the order", "first"], hears: ["The order does not", "show it yet"], reply: ["“It still shows the", "old address.”"], doesTone: "accent" as const, replyTone: "accent" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="empty-answer-three-ways"
+      title="One empty answer, and three things a gateway can do with it"
+      description="The agent asks for a new address. The shop changes nothing and its tool answers with an empty object. If the gateway passes that on, the customer hears that the address has been changed, which is not true. If it says that the call is open, the customer hears that the change could not be confirmed. If it reads the order first, the agent learns that the order does not show the change yet, and the customer can hear that it still shows the old address."
+      caption="The shop does the same in all three rows. With the last one, 10 of 15 customers heard what the order shows, and the others that it could not be confirmed."
+      height={478}
+    >
+      <ArrowMarker id={marker} />
+      <Label x={28} y={34} anchor="start">WHAT HAPPENS</Label>
+      <Node x={28} y={52} width={236} height={66} lines={["The agent asks for", "a new address"]} />
+      <Arrow d="M264 85 H315" marker={marker} />
+      <Node x={322} y={52} width={236} height={66} lines={["The shop", "changes nothing"]} />
+      <Arrow d="M558 85 H609" marker={marker} />
+      <Node x={616} y={52} width={236} height={66} lines={["Its tool answers", "200 and {}"]} />
+      <Label x={28} y={172} anchor="start">THE GATEWAY</Label>
+      <Label x={322} y={172} anchor="start">THE AGENT LEARNS</Label>
+      <Label x={616} y={172} anchor="start">THE CUSTOMER HEARS</Label>
+      {paths.map((path) => (
+        <g key={path.y}>
+          <Node x={28} y={path.y} width={236} height={66} lines={path.does} tone={path.doesTone} />
+          <Arrow d={`M264 ${path.y + 33} H315`} marker={marker} />
+          <Node x={322} y={path.y} width={236} height={66} lines={path.hears} tone={path.doesTone} />
+          <Arrow d={`M558 ${path.y + 33} H609`} marker={marker} />
+          <Node x={616} y={path.y} width={236} height={66} lines={path.reply} tone={path.replyTone} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
 function SessionOrderDecidesDiagram() {
   const marker = "session-order-arrow";
   return (
@@ -2615,6 +2653,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "session-order-decides": SessionOrderDecidesDiagram,
   "sentence-gone-rule-stays": SentenceGoneRuleStaysDiagram,
   "fact-read-again": FactReadAgainDiagram,
+  "empty-answer-three-ways": EmptyAnswerThreeWaysDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,

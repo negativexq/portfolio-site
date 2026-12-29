@@ -18,6 +18,7 @@ export const WRITING_DIAGRAM_IDS = [
   "session-order-decides",
   "sentence-gone-rule-stays",
   "fact-read-again",
+  "empty-answer-three-ways",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

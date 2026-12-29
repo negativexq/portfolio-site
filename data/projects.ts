@@ -26,7 +26,7 @@ const projectRecords = [
     showCardProof: true,
     cardProof: {
       label: "Built-in evaluators",
-      value: "39",
+      value: "43",
       scope: "Reply, tool calls, trace, system-of-record diff and planted secrets",
       qualifier: "Deterministic checks that answer whether the agent skipped an approval, charged twice or reported success for something that failed. Results never depend on a paid LLM.",
     },
@@ -37,7 +37,7 @@ const projectRecords = [
     whyItExists:
       "An agent that refunds money, cancels orders or edits records should ship on evidence, not on a good-looking demo. A new prompt or model can quietly bring back a skipped approval or a double charge, an LLM judge can be confidently wrong, and a pass on one lucky run proves little. The platform makes each of those visible, keeps the model out of the decision, and binds the release to the exact artifact that passed.",
     heroMetrics: [
-      { value: "39", label: "Built-in evaluators", context: "Reply, tools, trace and state", detail: "Checks on what the agent did, not what it said: tool calls and their arguments, trace spans, the before-and-after state of the system of record, and planted secrets followed to wherever they went." },
+      { value: "43", label: "Built-in evaluators", context: "Reply, tools, trace and state", detail: "Checks on what the agent did, not what it said: tool calls and their arguments, trace spans, the before-and-after state of the system of record, and planted secrets followed to wherever they went." },
       { value: "5", label: "Agent frameworks monitored", context: "OpenTelemetry, no SDK", detail: "The same refund agent on LangGraph, the OpenAI Agents SDK, PydanticAI, CrewAI and the Vercel AI SDK; a monitor catches its broken version's approval bypass in every one." },
       { value: "4", label: "Release decisions", context: "PASS, BLOCK, REVIEW, INCONCLUSIVE", detail: "A pure function of policy, metrics, evidence and reviews. The same inputs always give the same decision, and LLMs never make it." },
     ],
