@@ -4,6 +4,7 @@ description: "An agent looked at an order, somebody else refunded it, and the ag
 metaDescription: "Told to look before a refund, a real model used an old look in 16 of 30 tries. Reading the order again at the tool call stopped every second refund."
 slug: the-order-was-fine-when-the-agent-looked
 datePublished: 2026-12-25
+dateModified: 2026-12-29
 category: Agent Reliability
 tags:
   - AI Agents
@@ -98,7 +99,7 @@ A fresh look can also be wrong. The refund was paid, the answer got lost, and th
 
 So for a repeated call the gateway first asks whether the first one happened. It can, because each refund has a key.
 
-- **It happened:** the call is decided with what the first one was decided with, and the shop answers that it is a duplicate.
+- **It happened:** the call is decided with what the first one was decided with, and the shop answers that it is a duplicate. If the gateway has restarted since and no longer has those facts, it answers "already done" itself.
 - **It did not:** the order is read again, as for any new call.
 - **Nobody can tell:** it is read again too, and if the call is refused, the reason says that an earlier one [may have been carried out](/writing/the-write-may-have-succeeded).
 
