@@ -92,7 +92,11 @@ That is a useful sentence. The customer knows that nothing was changed, and why,
 
 ## A no without a reason gets one
 
-One gap stays open. The label can be printed in the moment after the gateway has looked and before the shop writes. The order then takes the new address and the parcel does not. The gateway [looks at the parcel once more](/writing/the-tool-answered-nothing-had-happened) after the call, so it notices, and it told the agent that the work was not done and that trying again would not help.
+One gap stays open. The label can be printed in the moment after the gateway has looked and before the shop writes. The order then takes the new address and the parcel does not.
+
+If you own the shop's code, put the condition into the write itself: update the address only where the label is not printed, and answer with a refusal when no row changed. The rule in front is for the tools whose write you cannot change.
+
+The gateway [looks at the parcel once more](/writing/the-tool-answered-nothing-had-happened) after the call, so it notices, and it told the agent that the work was not done and that trying again would not help.
 
 It did not say why. It knew which field had decided, and kept that to itself.
 
