@@ -14,10 +14,10 @@ const routeLastModified = {
   experience: "2026-11-20",
   graph: "2026-12-16",
   learning: "2026-08-13",
-  writing: "2026-12-29",
+  writing: "2026-12-30",
   resume: "2026-12-24",
   recruiters: "2026-12-16",
-  agentReliability: "2026-12-29",
+  agentReliability: "2026-12-30",
   projectCaseStudies: "2026-11-20",
 } as const;
 

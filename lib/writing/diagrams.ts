@@ -20,6 +20,7 @@ export const WRITING_DIAGRAM_IDS = [
   "fact-read-again",
   "empty-answer-three-ways",
   "done-with-nothing-behind-it",
+  "read-is-not-a-rule",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

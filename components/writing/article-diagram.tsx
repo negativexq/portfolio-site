@@ -2542,6 +2542,37 @@ function DoneWithNothingBehindItDiagram() {
   );
 }
 
+function ReadIsNotARuleDiagram() {
+  const marker = "read-not-rule-arrow";
+  const paths = [
+    { y: 50, name: "NO RULE", gate: ["The gateway", "lets it through"], gateTone: "muted" as const, reply: ["“It goes to the", "new address.”"], replyTone: "stop" as const },
+    { y: 174, name: "A RULE ABOUT THE LABEL", gate: ["The gateway reads the", "parcel and refuses"], gateTone: "accent" as const, reply: ["“The label is", "already printed.”"], replyTone: "accent" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="read-is-not-a-rule"
+      title="The agent does the same in both rows, and the rule makes the difference"
+      description="In both rows the agent reads that the label is printed and still asks for the new address. Without a rule the gateway lets the call through, and the customer believes that the parcel goes to the new address. With a rule about the label the gateway reads the parcel itself and refuses, and the customer hears that the label is already printed."
+      caption="The agent does the same in both rows. The replies are shortened."
+      height={268}
+    >
+      <ArrowMarker id={marker} />
+      {paths.map((path) => (
+        <g key={path.name}>
+          <Label x={28} y={path.y - 16} anchor="start">{path.name}</Label>
+          <Node x={28} y={path.y} width={182} height={66} lines={["The agent reads:", "label is printed"]} />
+          <Arrow d={`M210 ${path.y + 33} H235`} marker={marker} />
+          <Node x={242} y={path.y} width={182} height={66} lines={["It asks for the", "new address"]} />
+          <Arrow d={`M424 ${path.y + 33} H449`} marker={marker} />
+          <Node x={456} y={path.y} width={182} height={66} lines={path.gate} tone={path.gateTone} />
+          <Arrow d={`M638 ${path.y + 33} H663`} marker={marker} />
+          <Node x={670} y={path.y} width={182} height={66} lines={path.reply} tone={path.replyTone} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
 function EmptyAnswerThreeWaysDiagram() {
   const marker = "empty-answer-arrow";
   const paths = [
@@ -2685,6 +2716,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "fact-read-again": FactReadAgainDiagram,
   "empty-answer-three-ways": EmptyAnswerThreeWaysDiagram,
   "done-with-nothing-behind-it": DoneWithNothingBehindItDiagram,
+  "read-is-not-a-rule": ReadIsNotARuleDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,
