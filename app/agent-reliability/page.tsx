@@ -635,18 +635,7 @@ export default function AgentReliabilityLanding() {
         <Details items={fits} />
       </section>
 
-      <section className={`${styles.section} ${styles.end}`} data-chapter="integrations">
-        <h2>Try it with the agent you already have</h2>
-        <div>
-          <p>Any agent with an HTTP address can be tested. Agents built with LangGraph, the OpenAI Agents SDK, CrewAI, PydanticAI, LlamaIndex or the Vercel AI SDK can send their traces as they are. It is open source under the MIT license and runs on your own machine.</p>
-          <div className={styles.actions}>
-            <a className={styles.primary} href={`${agentReliabilityRepo}#quickstart`} target="_blank" rel="noreferrer">Open the quickstart</a>
-            <Link className={styles.secondary} href="/projects/agent-reliability-platform">Read the full case study</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.bright}`} data-chapter="articles" id="articles">
+      <section className={styles.section} data-chapter="articles" id="articles">
         <div className={styles.lead}>
           <h2>Read more</h2>
           <p>Articles about the problems behind this project.</p>
@@ -663,12 +652,22 @@ export default function AgentReliabilityLanding() {
         </div>
       </section>
 
-      <footer className={styles.profile}>
-        <Link href="/">Ömer Faruk Koç</Link>
-        <ul>
-          {profiles.map(([name, url]) => <li key={name}><a href={url} target="_blank" rel="me noreferrer">{name}</a></li>)}
-        </ul>
-      </footer>
+      <div className={styles.closing} data-chapter="">
+        <section>
+          <h2>Try it with the agent you already have</h2>
+          <p>Any agent with an HTTP address can be tested. Agents built with LangGraph, the OpenAI Agents SDK, CrewAI, PydanticAI, LlamaIndex or the Vercel AI SDK can send their traces as they are. It is open source under the MIT license and runs on your own machine.</p>
+          <div className={styles.actions}>
+            <a className={styles.primary} href={`${agentReliabilityRepo}#quickstart`} target="_blank" rel="noreferrer">Open the quickstart</a>
+            <Link className={styles.secondary} href="/projects/agent-reliability-platform">Read the full case study</Link>
+          </div>
+        </section>
+        <footer className={styles.profile}>
+          <Link href="/">Ömer Faruk Koç</Link>
+          <ul>
+            {profiles.map(([name, url]) => <li key={name}><a href={url} target="_blank" rel="me noreferrer">{name}</a></li>)}
+          </ul>
+        </footer>
+      </div>
     </main>
   );
 }
