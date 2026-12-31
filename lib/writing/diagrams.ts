@@ -21,6 +21,7 @@ export const WRITING_DIAGRAM_IDS = [
   "empty-answer-three-ways",
   "done-with-nothing-behind-it",
   "read-is-not-a-rule",
+  "forgotten-at-the-tool-or-the-order",
   "decision-authority-execution",
   "agent-evaluation-tracks",
   "feature-definition-lineage",

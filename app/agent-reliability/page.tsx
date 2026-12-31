@@ -318,6 +318,7 @@ const articles = [
   ]],
   ["Security", [
     ["the-check-could-not-tell-so-it-said-yes", "The Check Could Not Tell, So It Said Yes", "How a missing fact was read as permission."],
+    ["the-rule-belongs-to-the-order-not-to-the-tool", "The Rule Belongs to the Order, Not to the Tool", "What happens when a new tool forgets whose order it may touch."],
     ["the-agent-read-the-label-and-went-on", "The Agent Read the Label and Went On", "Why a fact that must stop an action has to be a rule."],
     ["the-prompt-stopped-the-telling-not-the-reading", "The Prompt Stopped the Telling, Not the Reading", "What a prompt can protect, and what it cannot."],
     ["the-tool-was-reviewed-then-its-description-changed", "The Tool Was Reviewed. Then Its Description Changed.", "Two added sentences made the agent send an order to a stranger."],

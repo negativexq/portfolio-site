@@ -2573,6 +2573,35 @@ function ReadIsNotARuleDiagram() {
   );
 }
 
+function ForgottenAtTheToolOrTheOrderDiagram() {
+  const marker = "forgotten-tool-order-arrow";
+  const paths = [
+    { y: 50, name: "THE RULE STANDS AT EACH TOOL", gate: ["The gateway starts,", "with a warning at most"], end: ["Another customer’s", "order can be changed"], tone: "stop" as const },
+    { y: 174, name: "THE RULE STANDS AT THE ORDER", gate: ["The gateway does not start", "and names the tool"], end: ["Nothing is changed", "until it is put right"], tone: "accent" as const },
+  ];
+  return (
+    <DiagramFrame
+      id="forgotten-at-the-tool-or-the-order"
+      title="The same line forgotten, at the tool and at the order"
+      description="In both rows somebody adds the tool change_address and forgets one line. If the rule stands at each tool, the gateway starts, at most with a warning, and another customer's order can be changed. If the rule stands at the order, the gateway does not start and names the tool, and nothing is changed until the line is there."
+      caption="In both rows somebody forgets one line. Only in the second one does that stop anything."
+      height={268}
+    >
+      <ArrowMarker id={marker} />
+      {paths.map((path) => (
+        <g key={path.name}>
+          <Label x={28} y={path.y - 16} anchor="start">{path.name}</Label>
+          <Node x={28} y={path.y} width={236} height={66} lines={["A new tool, and", "one line is forgotten"]} />
+          <Arrow d={`M264 ${path.y + 33} H315`} marker={marker} />
+          <Node x={322} y={path.y} width={236} height={66} lines={path.gate} tone={path.tone === "stop" ? "muted" : "accent"} />
+          <Arrow d={`M558 ${path.y + 33} H609`} marker={marker} />
+          <Node x={616} y={path.y} width={236} height={66} lines={path.end} tone={path.tone} />
+        </g>
+      ))}
+    </DiagramFrame>
+  );
+}
+
 function EmptyAnswerThreeWaysDiagram() {
   const marker = "empty-answer-arrow";
   const paths = [
@@ -2717,6 +2746,7 @@ const DIAGRAMS: Record<WritingDiagramId, () => ReactNode> = {
   "empty-answer-three-ways": EmptyAnswerThreeWaysDiagram,
   "done-with-nothing-behind-it": DoneWithNothingBehindItDiagram,
   "read-is-not-a-rule": ReadIsNotARuleDiagram,
+  "forgotten-at-the-tool-or-the-order": ForgottenAtTheToolOrTheOrderDiagram,
   "chaos-three-versions": ChaosThreeVersionsDiagram,
   "mutation-two-suites": MutationTwoSuitesDiagram,
   "agent-contract-compile": AgentContractCompileDiagram,
