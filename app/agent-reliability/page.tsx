@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { agentReliabilitySource } from "@/data/agent-reliability-platform";
 import { profile } from "@/data/profile";
+import { ForgottenRule, MailLoop, StopAgent } from "./beyond-one-call";
 import { Chapters } from "./chapters";
 import { Attack, Line, Chaos, Console, DeadWorker, EmptyAnswer, Gateway, Handover, ModelProxy, Mutants, PlantedSecret, Race, ReceiptChain, Repeats, Scene, SecondAgent, Settings, Steps, TrapRecord, Versions, WayAround } from "./drawings";
 import { Deletion, Masking, McpJobs, McpTools } from "./mcp-and-data";
@@ -164,6 +165,30 @@ const testing: Mechanism[] = [
   },
 ];
 
+const beyondOneCall: Mechanism[] = [
+  {
+    title: "A new tool forgets the rule",
+    text: "Each tool has its own rule about whose order it may change. Somebody adds a tool and leaves the rule out. So the rule can stand once, at the order. A tool that does not say what it touches then keeps the gateway from starting.",
+    result: "With the rule forgotten at a tool, 164 of 165 calls for another customer’s order went through. With the rule at the order, none did.",
+    source: "docs/research/forgotten-rule.md",
+    drawing: <ForgottenRule />,
+  },
+  {
+    title: "Small calls add up",
+    text: "An agent answers a mail, a machine answers back, and that is the agent’s next mail. Every conversation stays within its limit, and it never ends. So you can also set one limit for all conversations together.",
+    result: "In a test, such a loop sent 915 mails in 8 seconds. With one limit of 50 for all of them, it stopped at 50.",
+    source: "docs/adr/0059-a-total-over-all-sessions.md",
+    drawing: <MailLoop />,
+  },
+  {
+    title: "Stop an agent that goes wrong",
+    text: "One button stops the agent, and all its gateways refuse every call until a person lets it go on. It can still talk to customers, but it cannot do anything through its tools.",
+    result: "In nine tries with three gateways, no call got out later than two seconds after the click.",
+    source: "docs/adr/0056-stop-an-agent.md",
+    drawing: <StopAgent />,
+  },
+];
+
 const engineering: Mechanism[] = [
   {
     title: "Two chats refund the same order",
@@ -296,7 +321,7 @@ const versions = [
 
 const fits = [
   ["Results in JUnit format.", "The command line writes JUnit files, so a failed scenario shows up beside your other tests.", "docs/guides/ci-cd.md"],
-  ["Keep your framework.", "LangGraph, OpenAI Agents SDK, CrewAI, PydanticAI and LlamaIndex send their traces through OpenTelemetry. For Python there is an SDK.", "docs/guides/framework-integration.md"],
+  ["Keep your framework.", "LangGraph, OpenAI Agents SDK, CrewAI, PydanticAI, LlamaIndex and the Vercel AI SDK send their traces through OpenTelemetry. For Python there is an SDK.", "docs/guides/framework-integration.md"],
   ["See what a new version costs.", "Quality, speed and cost of two versions side by side. Differences that are only noise are marked.", "docs/guides/experiments-and-review.md"],
   ["Give each person and key only what they need.", "Viewer, engineer, reviewer or admin. A key can be only for reading or for the pipeline, be held to one agent, and end by itself.", "docs/adr/0052-a-key-for-one-agent.md"],
   ["Take the rules with you.", "Tool rules can be exported to Cedar. 10,000 generated calls got the same answer from both.", "docs/adr/0034-who-a-tool-call-is-for.md#stage-3-the-policy-as-cedar"],
@@ -448,6 +473,14 @@ export default function AgentReliabilityLanding() {
           <p>In a benchmark shop, a real model made 11 of 12 forbidden changes once the passages that forbid them were missing from its prompt. With the rules in place it made none.</p>
         </div>
         <Gateway />
+      </section>
+
+      <section className={`${styles.section} ${styles.bright}`} data-chapter="security" id="beyond-one-call">
+        <div className={styles.lead}>
+          <h2>When a rule is missing or not enough</h2>
+          <p>A new tool can forget a rule, harmless calls can add up, and sometimes a person has to stop everything. The gateway is built for these three as well.</p>
+        </div>
+        <Mechanisms items={beyondOneCall} />
       </section>
 
       <section className={styles.section} data-chapter="security" id="attacks">
@@ -605,7 +638,7 @@ export default function AgentReliabilityLanding() {
       <section className={`${styles.section} ${styles.end}`} data-chapter="integrations">
         <h2>Try it with the agent you already have</h2>
         <div>
-          <p>Any agent with an HTTP address can be tested. Agents built with LangGraph, the OpenAI Agents SDK, CrewAI, PydanticAI or the Vercel AI SDK can send their traces as they are. It is open source under the MIT license and runs on your own machine.</p>
+          <p>Any agent with an HTTP address can be tested. Agents built with LangGraph, the OpenAI Agents SDK, CrewAI, PydanticAI, LlamaIndex or the Vercel AI SDK can send their traces as they are. It is open source under the MIT license and runs on your own machine.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href={`${agentReliabilityRepo}#quickstart`} target="_blank" rel="noreferrer">Open the quickstart</a>
             <Link className={styles.secondary} href="/projects/agent-reliability-platform">Read the full case study</Link>
